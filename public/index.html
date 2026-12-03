@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OneChinese</title>
+  <link rel="canonical" href="https://onechinese.app/th/">
+  <link rel="alternate" hreflang="th" href="https://onechinese.app/th/">
+  <link rel="alternate" hreflang="en" href="https://onechinese.app/en/">
+  <link rel="alternate" hreflang="zh-CN" href="https://onechinese.app/zh/">
+  <script>
+    // Send visitors to their language: saved choice first, then browser language, else Thai.
+    (function () {
+      var supported = ["th", "en", "zh"];
+      var match = document.cookie.match(/(?:^|; )NEXT_LOCALE=([^;]+)/);
+      var lang = match && supported.indexOf(match[1]) !== -1 ? match[1] : null;
+      if (!lang) {
+        var prefs = navigator.languages || [navigator.language || ""];
+        for (var i = 0; i < prefs.length && !lang; i++) {
+          var code = String(prefs[i]).toLowerCase().split("-")[0];
+          if (supported.indexOf(code) !== -1) lang = code;
+        }
+      }
+      // Relative URL so it also works under /<repo-name>/ on GitHub Pages
+      location.replace((lang || "th") + "/" + location.search + location.hash);
+    })();
+  </script>
+  <noscript><meta http-equiv="refresh" content="0; url=th/"></noscript>
+</head>
+<body>
+  <p><a href="th/">ไทย</a> · <a href="en/">English</a> · <a href="zh/">中文</a></p>
+</body>
+</html>

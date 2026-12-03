@@ -15,7 +15,7 @@ export function NavLinks({
   className?: string;
   linkClassName?: string;
 }) {
-  const pathname = usePathname();
+  const pathname = usePathname().replace(/\/$/, "");
   return (
     <ul className={className}>
       {navItems.map(({ key, path }) => {

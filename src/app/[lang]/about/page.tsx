@@ -32,7 +32,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
           <div className="mt-12 flex flex-col items-center gap-10 rounded-3xl bg-white p-8 shadow-sm sm:flex-row sm:items-start sm:p-10">
             {site.teacher.photo ? (
               <Image
-                src={site.teacher.photo}
+                src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${site.teacher.photo}`}
                 alt={site.teacher.name}
                 width={176}
                 height={176}

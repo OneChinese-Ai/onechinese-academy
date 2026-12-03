@@ -51,8 +51,8 @@ src/
 ├── app/[lang]/          หน้าเว็บ (layout, page, courses, pricing, about)
 ├── components/          Header, Footer, ตัวเลือกภาษา ฯลฯ
 ├── content/site.ts      ข้อมูลหลัก (ติดต่อ, ราคา)
-├── i18n/                ตั้งค่าภาษาและไฟล์แปล
-└── proxy.ts             เลือกภาษาอัตโนมัติ
+└── i18n/                ตั้งค่าภาษาและไฟล์แปล
+public/index.html        หน้า / ที่พาผู้ชมไปยังภาษาที่ตรงกับเบราว์เซอร์
 ```
 
 ## รันบนเครื่อง
@@ -65,12 +65,24 @@ npm run dev      # เปิด http://localhost:3000
 npm run build    # ทดสอบ build ก่อน deploy
 ```
 
-## Deploy ด้วย Vercel
+## Deploy (GitHub Pages)
 
-1. เข้า [vercel.com](https://vercel.com) แล้วล็อกอินด้วย GitHub
-2. กด **Add New → Project** แล้วเลือก repo `onechinese-academy` จากนั้นกด **Deploy** (ไม่ต้องตั้งค่าเพิ่ม)
-3. ไปที่ **Settings → Domains** แล้วเพิ่ม `onechinese.app` จากนั้นตั้งค่า DNS ที่ผู้ให้บริการโดเมนตามที่ Vercel บอก
-4. หลังจากนั้น ทุกครั้งที่ push ขึ้น branch `main` เว็บจะอัปเดตเองอัตโนมัติ
+ระบบจะ build เว็บเป็นไฟล์ static (`output: "export"`) แล้ว deploy ขึ้น GitHub Pages เองทุกครั้งที่ push ขึ้น `main` ผ่าน `.github/workflows/deploy.yml`
+
+**ตั้งค่าครั้งแรก**
+1. ไปที่ repo → **Settings → Pages**
+2. ตรง **Source** เลือก **GitHub Actions**
+3. ไปที่แท็บ **Actions** เลือก "Deploy to GitHub Pages" แล้วกด **Run workflow** (หรือ push ขึ้น `main` อีกครั้ง)
+4. ระหว่างที่ยังไม่ได้ผูกโดเมน เว็บจะอยู่ที่ `https://onechinese-ai.github.io/onechinese-academy/`
+
+**ผูกโดเมน onechinese.app**
+1. ไปที่ **Settings → Pages → Custom domain** ใส่ `onechinese.app` แล้วกด Save
+   - ถ้ามี repo อื่นใช้โดเมนนี้อยู่ (เช่น onechinese-city) ต้องลบโดเมนออกจาก repo นั้นก่อน
+2. ตั้ง DNS ที่ผู้ให้บริการโดเมนตาม[คู่มือ GitHub](https://docs.github.com/pages/configuring-a-custom-domain-for-your-github-pages-site)
+3. กด Run workflow อีกครั้ง เพื่อ build เว็บใหม่โดยไม่มี `/onechinese-academy` ในลิงก์
+4. เปิด **Enforce HTTPS**
+
+**ข้อจำกัดของ static export:** ใช้ Proxy, Server Actions และ API routes ไม่ได้ ถ้าวันหน้าจะทำระบบล็อกอินกลาง ให้ย้ายไปใช้ Vercel หรือบริการที่มี server แล้วลบ `output: "export"` ออก
 
 ## แผนในอนาคต (ยังไม่ได้ทำ)
 

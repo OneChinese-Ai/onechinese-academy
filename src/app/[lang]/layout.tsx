@@ -15,6 +15,9 @@ const notoThai = Noto_Sans_Thai({
   variable: "--font-noto-thai",
 });
 
+// Only the languages listed in config exist; anything else is a 404.
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }

@@ -4,7 +4,6 @@ import type { Dictionary } from "@/i18n/dictionaries/th";
 import { site } from "@/content/site";
 import { contactChannels } from "@/content/contact";
 import { Logo } from "./Logo";
-import { CurrentYear } from "./CurrentYear";
 import { navItems, navLabels } from "./nav";
 
 export function Footer({ lang, dict }: { lang: Locale; dict: Dictionary }) {
@@ -40,7 +39,7 @@ export function Footer({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         </ul>
       </div>
       <div className="border-t border-stone-200 py-5 text-center text-xs text-stone-400">
-        © <CurrentYear /> {site.name}. {dict.footer.rights}
+        © {new Date().getFullYear()} {site.name}. {dict.footer.rights}
       </div>
     </footer>
   );
