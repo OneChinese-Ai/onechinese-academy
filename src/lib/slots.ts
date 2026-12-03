@@ -9,6 +9,8 @@ export type BookingConfig = {
   weekdayHours: readonly [number, number];
   weekendHours: readonly [number, number];
   minNoticeHours: number;
+  /** true = past dates can be booked too (e.g. paying for lessons already taught) */
+  allowPastDates?: boolean;
 };
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -38,7 +40,9 @@ export function slotsForDate(date: string, cfg: BookingConfig, booked: Set<strin
   const out: string[] = [];
   for (let h = start; h < end; h++) {
     const key = `${date}T${pad(h)}:00`;
-    if (slotTime(key) >= earliest && !booked.has(key)) out.push(key);
+    const t = slotTime(key);
+    const ok = t >= earliest || (cfg.allowPastDates && t < now);
+    if (ok && !booked.has(key)) out.push(key);
   }
   return out;
 }
