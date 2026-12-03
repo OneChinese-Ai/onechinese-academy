@@ -48,3 +48,19 @@ export function slotLabel(key: string): string {
   const h = Number(key.slice(11, 13));
   return `${pad(h)}:00–${pad(h + 1)}:00`;
 }
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/**
+ * Turn whatever the booking sheet returns into a slot key ("2026-12-31T19:00").
+ * Google Sheets may convert a key into a date, which comes back as
+ * "Thu Dec 31 2026 19:00:00 GMT+0800 (...)" — its clock time is still the booked slot.
+ */
+export function normalizeSlotKey(raw: string): string | null {
+  const key = raw.trim();
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:00$/.test(key)) return key;
+  const m = key.match(/^\w{3} (\w{3}) (\d{2}) (\d{4}) (\d{2}):00/);
+  if (!m) return null;
+  const month = MONTHS.indexOf(m[1]) + 1;
+  return month ? `${m[3]}-${String(month).padStart(2, "0")}-${m[2]}T${m[4]}:00` : null;
+}
