@@ -66,7 +66,7 @@ const en: Dictionary = {
     coursesTitle: "Courses & fees",
     perHour: "THB / hour",
     packageTitle: "10-hour package",
-    packageDesc: "Works for any course. Pick your times now or schedule them with the teacher later.",
+    packageDesc: "For 600 THB/hour courses. Pick your times now or schedule them with the teacher later.",
     packageSave: "Save {save} THB",
     stepsTitle: "How to book",
     steps: [

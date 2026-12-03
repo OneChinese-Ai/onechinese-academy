@@ -29,6 +29,8 @@ export const site = {
     apiUrl: "https://script.google.com/macros/s/AKfycbwTLNyBy4etlXNfOz12NsGzPDaiKWMu1ZGrZHU3aJVvuO80fURB2LOqaXt75LwqcnO6TA/exec",
     /** แพ็กเกจ: จ่ายราคาเหมา ได้จำนวนชั่วโมงตามนี้ (ใช้ได้ทุกคอร์ส) */
     package: { hours: 10, price: 5500 },
+    /** คอร์สที่ระบบ Google (Code.gs เวอร์ชันที่ใช้อยู่) รู้จัก — คอร์สอื่นจะส่งในชื่อ hsk แต่บันทึกชื่อและยอดจริงไว้ */
+    backendCourseIds: ["hsk", "business", "travel", "daily"],
     /** ข้อมูลใน QR พร้อมเพย์ของคุณ (อ่านจาก QR ของ K PLUS) — เว็บจะใส่ยอดเงินให้อัตโนมัติ */
     promptpayPayload: "00020101021129390016A000000677010111031500499901052432953037645802TH6304999A",
     /** ชื่อบัญชีที่ผู้เรียนจะเห็นตอนโอน */
@@ -55,6 +57,16 @@ export const site = {
         th: "เตรียมสอบ HSK ระดับ 1–4 ตามหลักสูตรใหม่ 3.0",
         en: "HSK levels 1–4 exam preparation, new 3.0 syllabus",
         zh: "HSK 1–4 级备考，新版 3.0 大纲",
+      },
+    },
+    {
+      id: "hsk2",
+      price: 500,
+      name: { th: "HSK 1–4 (2.0) ออนไลน์", en: "HSK 1–4 (2.0) Online", zh: "HSK 1–4（2.0）在线课" },
+      desc: {
+        th: "เตรียมสอบ HSK ระดับ 1–4 ตามหลักสูตรเดิม 2.0",
+        en: "HSK levels 1–4 exam preparation, 2.0 syllabus",
+        zh: "HSK 1–4 级备考，2.0 版大纲",
       },
     },
     {

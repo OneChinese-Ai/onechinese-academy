@@ -47,10 +47,18 @@ export function BookingForm({ lang, dict }: { lang: Locale; dict: Dictionary }) 
 
   const course = site.courses.find((c) => c.id === courseId)!;
   const pkg = cfg.package;
-  const isPackage = plan === "package";
+  // The package only makes sense where it is cheaper than paying per hour
+  const packageAllowed = pkg.price < pkg.hours * course.price;
+  const isPackage = plan === "package" && packageAllowed;
+  const activePlan = isPackage ? "package" : "hourly";
   const total = isPackage ? (picked.length ? pkg.price : 0) : picked.length * course.price;
   const fill = (s: string, n = 0) => s.replace("{hours}", String(pkg.hours)).replace("{n}", String(n));
-  const courseLabel = isPackage ? `${course.name.th} — ${fill(dict.booking.planPackage)} (${pkg.price} บาท)` : course.name.th;
+  const courseLabel = isPackage
+    ? `${course.name.th} — ${fill(dict.booking.planPackage)} (${pkg.price} บาท)`
+    : `${course.name.th} (${course.price} บาท/ชม.)`;
+  // Amount the Google script would compute on its own (it may not know this course or the package)
+  const backendId = (cfg.backendCourseIds as readonly string[]).includes(courseId) ? courseId : "hsk";
+  const amountDiffers = isPackage || backendId !== courseId;
   const nf = useMemo(() => new Intl.NumberFormat(localeTag[lang]), [lang]);
   const dates = useMemo(() => openDates(cfg), []);
 
@@ -117,11 +125,11 @@ export function BookingForm({ lang, dict }: { lang: Locale; dict: Dictionary }) 
         body: JSON.stringify({
           course: courseLabel,
           plan,
-          courseId,
+          courseId: backendId,
           slots: picked,
           amount: total,
           ...form,
-          note: isPackage ? `[${fill(t.planPackage)} ${pkg.price} บาท] ${form.note}`.trim() : form.note,
+          note: amountDiffers ? `[ยอดที่ถูกต้อง ${total} บาท] ${form.note}`.trim() : form.note,
           lang,
           slip: slip ? await compressImage(slip) : null,
         }),
@@ -201,14 +209,14 @@ export function BookingForm({ lang, dict }: { lang: Locale; dict: Dictionary }) 
         </div>
         <div className="mt-6 text-sm font-semibold">{t.planTitle}</div>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          {(["hourly", "package"] as const).map((id) => (
+          {(packageAllowed ? (["hourly", "package"] as const) : (["hourly"] as const)).map((id) => (
             <label
               key={id}
               className={`cursor-pointer rounded-2xl border-2 p-4 transition ${
-                plan === id ? "border-brand-600 bg-brand-50" : "border-stone-200 hover:border-stone-300"
+                activePlan === id ? "border-brand-600 bg-brand-50" : "border-stone-200 hover:border-stone-300"
               }`}
             >
-              <input type="radio" name="plan" className="sr-only" checked={plan === id} onChange={() => choosePlan(id)} />
+              <input type="radio" name="plan" className="sr-only" checked={activePlan === id} onChange={() => choosePlan(id)} />
               <div className="flex items-baseline justify-between gap-2">
                 <span className="font-semibold">{id === "hourly" ? t.planHourly : fill(t.planPackage)}</span>
                 <span className="font-bold text-brand-600">

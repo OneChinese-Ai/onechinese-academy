@@ -64,7 +64,7 @@ const zh: Dictionary = {
     coursesTitle: "课程与费用",
     perHour: "泰铢 / 小时",
     packageTitle: "10 小时课时包",
-    packageDesc: "适用于所有课程，可现在选择时间，也可之后与老师约定",
+    packageDesc: "适用于 600 泰铢/小时的课程，可现在选择时间，也可之后与老师约定",
     packageSave: "节省 {save} 泰铢",
     stepsTitle: "预约流程",
     steps: [
