@@ -80,7 +80,13 @@ export function BookingForm({ lang, dict }: { lang: Locale; dict: Dictionary }) 
     return map;
   }, [dates, booked, now]);
 
-  const months = useMemo(() => [...new Set(dates.map((d) => d.slice(0, 7)))], [dates]);
+  // Hide days that have already passed (Thailand time), so old months don't show
+  const shownDates = useMemo(() => {
+    if (now === null) return dates;
+    const today = new Date(now + 7 * 3600_000).toISOString().slice(0, 10);
+    return dates.filter((d) => d >= today);
+  }, [dates, now]);
+  const months = useMemo(() => [...new Set(shownDates.map((d) => d.slice(0, 7)))], [shownDates]);
   const toggle = (key: string) => {
     if (!picked.includes(key) && isPackage && picked.length >= pkg.hours) return setHitMax(true);
     setHitMax(false);
@@ -226,7 +232,7 @@ export function BookingForm({ lang, dict }: { lang: Locale; dict: Dictionary }) 
           <div className="mt-6 grid gap-8 lg:grid-cols-2">
             <div className="space-y-6">
               {months.map((m) => {
-                const days = dates.filter((d) => d.startsWith(m));
+                const days = shownDates.filter((d) => d.startsWith(m));
                 const lead = weekday(days[0]);
                 return (
                   <div key={m}>
