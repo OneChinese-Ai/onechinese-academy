@@ -82,13 +82,16 @@ export function BookingForm({ lang, dict }: { lang: Locale; dict: Dictionary }) 
 
   // Hide days that have already passed (Thailand time), so old months don't show
   const shownDates = useMemo(() => {
-    if (now === null) return dates;
+    if (now === null || cfg.allowPastDates) return dates;
     const today = new Date(now + 7 * 3600_000).toISOString().slice(0, 10);
     return dates.filter((d) => d >= today);
   }, [dates, now]);
   const months = useMemo(() => [...new Set(shownDates.map((d) => d.slice(0, 7)))], [shownDates]);
-  const [monthIdx, setMonthIdx] = useState(0);
-  const month = months[Math.min(monthIdx, months.length - 1)];
+  const [monthIdx, setMonthIdx] = useState<number | null>(null);
+  // Start on the current month (Thailand time) when it is in range
+  const thisMonth = now === null ? "" : new Date(now + 7 * 3600_000).toISOString().slice(0, 7);
+  const startIdx = Math.max(0, months.indexOf(thisMonth));
+  const month = months[Math.min(monthIdx ?? startIdx, months.length - 1)];
   const toggle = (key: string) => {
     if (!picked.includes(key) && isPackage && picked.length >= pkg.hours) return setHitMax(true);
     setHitMax(false);
