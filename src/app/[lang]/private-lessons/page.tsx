@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { site } from "@/content/site";
 import { loadPage } from "@/i18n/page-utils";
 import { PageHeader } from "@/components/PageHeader";
-import { BookingWidget } from "@/components/BookingWidget";
+import { BookingForm } from "@/components/BookingForm";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/private-lessons">): Promise<Metadata> {
   const { lang, dict } = await loadPage(params);
@@ -16,9 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/private-le
 export default async function PrivateLessonsPage({ params }: PageProps<"/[lang]/private-lessons">) {
   const { lang, dict } = await loadPage(params);
   const p = dict.private;
-  const { trialPrice, trialMinutes, pricePerHour } = site.privateLesson;
   const nf = new Intl.NumberFormat(lang);
-  const price = (n: number) => (n === 0 ? dict.common.free : `${nf.format(n)} ${dict.common.baht}`);
 
   return (
     <>
@@ -40,12 +38,15 @@ export default async function PrivateLessonsPage({ params }: PageProps<"/[lang]/
           </ul>
         </div>
         <div>
-          <h2 className="text-2xl font-bold">{p.topicsTitle}</h2>
+          <h2 className="text-2xl font-bold">{p.coursesTitle}</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            {p.topics.map((t) => (
-              <div key={t.title} className="rounded-2xl border border-stone-200 p-5">
-                <h3 className="font-semibold">{t.title}</h3>
-                <p className="mt-1 text-sm text-stone-600">{t.desc}</p>
+            {site.courses.map((c) => (
+              <div key={c.id} className="flex flex-col rounded-2xl border border-stone-200 p-5">
+                <h3 className="font-semibold">{c.name[lang]}</h3>
+                <p className="mt-1 flex-1 text-sm text-stone-600">{c.desc[lang]}</p>
+                <p className="mt-3 text-sm">
+                  <span className="text-lg font-bold text-brand-600">{nf.format(c.price)}</span> {p.perHour}
+                </p>
               </div>
             ))}
           </div>
@@ -70,36 +71,15 @@ export default async function PrivateLessonsPage({ params }: PageProps<"/[lang]/
         </div>
       </section>
 
-      {/* Pricing */}
-      <section className="mx-auto max-w-4xl px-6 py-20">
-        <h2 className="text-center text-3xl font-bold tracking-tight">{p.pricingTitle}</h2>
-        <div className="mt-10 grid gap-6 sm:grid-cols-2">
-          <div className="rounded-3xl border border-stone-200 p-8">
-            <p className="text-sm font-medium text-stone-500">
-              {p.trialLabel} · {trialMinutes} {p.minutes}
-            </p>
-            <p className="mt-3 text-4xl font-bold tracking-tight">{price(trialPrice)}</p>
-          </div>
-          <div className="rounded-3xl bg-brand-600 p-8 text-white">
-            <p className="text-sm font-medium text-brand-100">{p.regularLabel}</p>
-            <p className="mt-3 flex items-baseline gap-2">
-              <span className="text-4xl font-bold tracking-tight">{price(pricePerHour)}</span>
-              <span className="text-sm text-brand-100">{p.perHour}</span>
-            </p>
-          </div>
-        </div>
-        <p className="mt-6 text-center text-sm text-stone-500">{p.pricingNote}</p>
-      </section>
-
       {/* Booking */}
       <section id="book" className="scroll-mt-20 bg-gradient-to-b from-brand-50 to-white">
-        <div className="mx-auto max-w-4xl px-6 py-20">
+        <div className="mx-auto max-w-5xl px-6 py-20">
           <div className="text-center">
             <h2 className="text-3xl font-bold tracking-tight">{p.bookTitle}</h2>
             <p className="mt-3 text-stone-600">{p.bookSubtitle}</p>
           </div>
           <div className="mt-10">
-            <BookingWidget dict={dict} />
+            <BookingForm lang={lang} dict={dict} />
           </div>
         </div>
       </section>

@@ -18,17 +18,72 @@ export const site = {
   },
 
   /**
-   * ระบบจองเรียน — ลิงก์หน้าจองของ Cal.com (เช่น "https://cal.com/onechinese/trial")
-   * ว่างไว้ = แสดงข้อความ "ระบบจองกำลังจะเปิด" และให้ติดต่อทางอีเมลแทน
+   * ระบบจองเรียน (หน้า "เรียนตัวต่อตัว")
+   * เวลาทั้งหมดเป็นเวลาไทย (UTC+7)
    */
-  bookingUrl: "", // TODO
-
-  /** ราคาเรียนตัวต่อตัว (บาท) — TODO: ใส่ราคาจริง */
-  privateLesson: {
-    trialPrice: 0, // 0 = ทดลองเรียนฟรี
-    trialMinutes: 30,
-    pricePerHour: 600,
+  booking: {
+    /**
+     * URL ของ Google Apps Script (ดูวิธีตั้งค่าใน apps-script/README.md)
+     * ว่างไว้ = ยังเลือกคอร์ส เวลา และสแกนจ่ายได้ แต่ส่งข้อมูลการจองทางอีเมลแทน
+     */
+    apiUrl: "",
+    /** ข้อมูลใน QR พร้อมเพย์ของคุณ (อ่านจาก QR ของ K PLUS) — เว็บจะใส่ยอดเงินให้อัตโนมัติ */
+    promptpayPayload: "00020101021129390016A000000677010111031500499901052432953037645802TH6304999A",
+    /** ชื่อบัญชีที่ผู้เรียนจะเห็นตอนโอน */
+    accountName: "นาย ธนาทัศน์ สุขชื่น",
+    /** ช่วงวันที่เปิดให้จอง (ปี-เดือน-วัน) */
+    openFrom: "2026-12-01",
+    openTo: "2026-12-31",
+    /** เวลาที่รับสอน [เริ่ม, จบ] เป็นชั่วโมง — คาบละ 1 ชั่วโมง คาบสุดท้ายจบตามเวลาจบ */
+    weekdayHours: [13, 20] as [number, number], // จันทร์–ศุกร์ 13:00–20:00
+    weekendHours: [8, 20] as [number, number], // เสาร์–อาทิตย์ 08:00–20:00
+    /** ต้องจองล่วงหน้าอย่างน้อยกี่ชั่วโมง */
+    minNoticeHours: 12,
   },
+
+  /** คอร์สเรียนตัวต่อตัว — ราคาเป็นบาทต่อชั่วโมง */
+  courses: [
+    {
+      id: "hsk",
+      price: 600,
+      name: { th: "HSK 1–4 (3.0) ออนไลน์", en: "HSK 1–4 (3.0) Online", zh: "HSK 1–4（3.0）在线课" },
+      desc: {
+        th: "เตรียมสอบ HSK ระดับ 1–4 ตามหลักสูตรใหม่ 3.0",
+        en: "HSK levels 1–4 exam preparation, new 3.0 syllabus",
+        zh: "HSK 1–4 级备考，新版 3.0 大纲",
+      },
+    },
+    {
+      id: "business",
+      price: 600,
+      name: { th: "ภาษาจีนธุรกิจ", en: "Business Chinese", zh: "商务中文" },
+      desc: {
+        th: "เจรจา ติดต่อลูกค้า และศัพท์ที่ใช้ในการทำงาน",
+        en: "Negotiation, client communication and workplace vocabulary",
+        zh: "商务谈判、客户沟通和职场词汇",
+      },
+    },
+    {
+      id: "travel",
+      price: 600,
+      name: { th: "ภาษาจีนเพื่อการท่องเที่ยว", en: "Chinese for Traveling", zh: "旅游中文" },
+      desc: {
+        th: "ถามทาง สั่งอาหาร ซื้อของ และเอาตัวรอดในจีน",
+        en: "Directions, ordering food, shopping and getting around in China",
+        zh: "问路、点餐、购物，在中国轻松出行",
+      },
+    },
+    {
+      id: "daily",
+      price: 600,
+      name: { th: "ภาษาจีนในชีวิตประจำวัน", en: "Daily Chinese", zh: "日常中文" },
+      desc: {
+        th: "สนทนาเรื่องทั่วไปในชีวิตประจำวันอย่างเป็นธรรมชาติ",
+        en: "Natural conversation for everyday situations",
+        zh: "自然流利的日常会话",
+      },
+    },
+  ] satisfies Course[],
 
   /** ช่องทางติดต่อ — ใส่ "" เพื่อซ่อนช่องทางนั้น */
   contact: {
@@ -79,4 +134,11 @@ export type AppInfo = {
   color: string;
   links: { ios: string; android: string; web: string };
   text: Record<Locale, { tagline: string; desc: string }>;
+};
+
+export type Course = {
+  id: string;
+  price: number;
+  name: Record<Locale, string>;
+  desc: Record<Locale, string>;
 };

@@ -1,0 +1,121 @@
+/**
+ * OneChinese booking backend (Google Apps Script, free).
+ * - Saves each booking as a row in the "Bookings" sheet
+ * - Saves the payment slip to a Google Drive folder
+ * - Emails you when someone books
+ * - Tells the website which time slots are already taken
+ *
+ * Setup: see apps-script/README.md
+ */
+
+const CONFIG = {
+  SHEET_NAME: "Bookings",
+  SLIP_FOLDER_NAME: "OneChinese - สลิปการโอน",
+  // Must match the prices on the website (src/content/site.ts → courses)
+  PRICES: { hsk: 600, business: 600, travel: 600, daily: 600 },
+  // Rows with this status free up their time slots again
+  CANCELLED_STATUS: "ยกเลิก",
+};
+
+const HEADERS = [
+  "เวลาที่จอง", "รหัสการจอง", "สถานะ", "ชื่อ", "เบอร์/LINE", "อีเมล", "คอร์ส",
+  "วันและเวลาเรียน", "จำนวนชั่วโมง", "ยอดเงิน (บาท)", "สลิป", "ข้อความ", "ภาษา", "slots",
+];
+const COL = Object.fromEntries(HEADERS.map((h, i) => [h, i]));
+
+function sheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(CONFIG.SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(CONFIG.SHEET_NAME);
+    sh.appendRow(HEADERS);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, HEADERS.length).setFontWeight("bold");
+    sh.hideColumns(COL.slots + 1);
+  }
+  return sh;
+}
+
+/** Slot keys ("2026-12-08T13:00") taken by bookings that aren't cancelled. */
+function bookedSlots_() {
+  const rows = sheet_().getDataRange().getValues().slice(1);
+  const taken = [];
+  rows.forEach((r) => {
+    if (r[COL["สถานะ"]] === CONFIG.CANCELLED_STATUS) return;
+    String(r[COL.slots] || "").split(",").filter(String).forEach((k) => taken.push(k.trim()));
+  });
+  return taken;
+}
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  if (e.parameter.action === "slots") return json_({ slots: bookedSlots_() });
+  return json_({ ok: true });
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const b = JSON.parse(e.postData.contents);
+    const slots = (b.slots || []).filter((k) => /^\d{4}-\d{2}-\d{2}T\d{2}:00$/.test(k));
+    const price = CONFIG.PRICES[b.courseId];
+    if (!slots.length || !price || !String(b.name || "").trim() || !String(b.phone || "").trim()) {
+      return json_({ ok: false, error: "invalid" });
+    }
+
+    const taken = new Set(bookedSlots_());
+    const clash = slots.filter((k) => taken.has(k));
+    if (clash.length) return json_({ ok: false, error: "taken", taken: clash });
+
+    const id = "OC" + Utilities.formatDate(new Date(), "Asia/Bangkok", "yyMMddHHmmss");
+    const amount = slots.length * price;
+
+    let slipUrl = "";
+    if (b.slip && b.slip.data) {
+      const folders = DriveApp.getFoldersByName(CONFIG.SLIP_FOLDER_NAME);
+      const folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(CONFIG.SLIP_FOLDER_NAME);
+      const blob = Utilities.newBlob(Utilities.base64Decode(b.slip.data), b.slip.type || "image/jpeg", `${id} ${b.name}.jpg`);
+      slipUrl = folder.createFile(blob).getUrl();
+    }
+
+    const readable = slots
+      .map((k) => `${k.slice(8, 10)}/${k.slice(5, 7)} ${k.slice(11, 16)}–${String(Number(k.slice(11, 13)) + 1).padStart(2, "0")}:00`)
+      .join("\n");
+
+    const row = [];
+    row[COL["เวลาที่จอง"]] = new Date();
+    row[COL["รหัสการจอง"]] = id;
+    row[COL["สถานะ"]] = "รอตรวจสอบยอด";
+    row[COL["ชื่อ"]] = b.name;
+    row[COL["เบอร์/LINE"]] = b.phone;
+    row[COL["อีเมล"]] = b.email || "";
+    row[COL["คอร์ส"]] = b.course || b.courseId;
+    row[COL["วันและเวลาเรียน"]] = readable;
+    row[COL["จำนวนชั่วโมง"]] = slots.length;
+    row[COL["ยอดเงิน (บาท)"]] = amount;
+    row[COL["สลิป"]] = slipUrl;
+    row[COL["ข้อความ"]] = b.note || "";
+    row[COL["ภาษา"]] = b.lang || "";
+    row[COL.slots] = slots.join(",");
+    sheet_().appendRow(row);
+
+    MailApp.sendEmail({
+      to: Session.getEffectiveUser().getEmail(),
+      subject: `📚 จองเรียนใหม่ ${b.name} — ${amount} บาท`,
+      body:
+        `รหัส: ${id}\nชื่อ: ${b.name}\nติดต่อ: ${b.phone} ${b.email || ""}\nคอร์ส: ${b.course}\n` +
+        `เวลาเรียน:\n${readable}\n\nยอดเงิน: ${amount} บาท\nสลิป: ${slipUrl || "-"}\n` +
+        `ข้อความ: ${b.note || "-"}\n\nอย่าลืมเช็กยอดในแอปธนาคารก่อนยืนยัน\n${SpreadsheetApp.getActiveSpreadsheet().getUrl()}`,
+    });
+
+    return json_({ ok: true, id });
+  } catch (err) {
+    return json_({ ok: false, error: "server", message: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
