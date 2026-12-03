@@ -27,6 +27,8 @@ export const site = {
      * ว่างไว้ = ยังเลือกคอร์ส เวลา และสแกนจ่ายได้ แต่ส่งข้อมูลการจองทางอีเมลแทน
      */
     apiUrl: "https://script.google.com/macros/s/AKfycbwTLNyBy4etlXNfOz12NsGzPDaiKWMu1ZGrZHU3aJVvuO80fURB2LOqaXt75LwqcnO6TA/exec",
+    /** แพ็กเกจ: จ่ายราคาเหมา ได้จำนวนชั่วโมงตามนี้ (ใช้ได้ทุกคอร์ส) */
+    package: { hours: 10, price: 5500 },
     /** ข้อมูลใน QR พร้อมเพย์ของคุณ (อ่านจาก QR ของ K PLUS) — เว็บจะใส่ยอดเงินให้อัตโนมัติ */
     promptpayPayload: "00020101021129390016A000000677010111031500499901052432953037645802TH6304999A",
     /** ชื่อบัญชีที่ผู้เรียนจะเห็นตอนโอน */
