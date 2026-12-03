@@ -1,11 +1,10 @@
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/th";
-import { site } from "@/content/site";
 import { Logo } from "./Logo";
 import { NavLinks } from "./NavLinks";
 import { LanguageSwitcher } from "./LanguageSwitcher";
-import { navLabels } from "./nav";
+import { bookingHref, navLabels } from "./nav";
 
 export function Header({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const labels = navLabels(dict);
@@ -19,18 +18,18 @@ export function Header({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         <NavLinks
           lang={lang}
           labels={labels}
-          className="hidden items-center gap-8 text-sm font-medium md:flex"
+          className="hidden items-center gap-6 text-sm lg:gap-8 font-medium md:flex"
           linkClassName="transition"
         />
 
         <div className="hidden items-center gap-3 md:flex">
           <LanguageSwitcher lang={lang} label={dict.nav.language} />
-          <a
-            href={site.signupUrl}
+          <Link
+            href={bookingHref(lang)}
             className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700"
           >
             {dict.nav.cta}
-          </a>
+          </Link>
         </div>
 
         {/* Mobile menu: <details> works without JavaScript */}
@@ -53,12 +52,12 @@ export function Header({ lang, dict }: { lang: Locale; dict: Dictionary }) {
             />
             <div className="mt-4 flex flex-col gap-3 border-t border-stone-100 pt-4">
               <LanguageSwitcher lang={lang} label={dict.nav.language} />
-              <a
-                href={site.signupUrl}
+              <Link
+                href={bookingHref(lang)}
                 className="rounded-full bg-brand-600 px-4 py-2.5 text-center text-sm font-semibold text-white"
               >
                 {dict.nav.cta}
-              </a>
+              </Link>
             </div>
           </div>
         </details>
