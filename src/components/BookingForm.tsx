@@ -6,7 +6,7 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/th";
 import { site } from "@/content/site";
 import { withAmount } from "@/lib/promptpay";
-import { openDates, slotLabel, slotTime, slotsForDate, weekday } from "@/lib/slots";
+import { normalizeSlotKey, openDates, slotLabel, slotTime, slotsForDate, weekday } from "@/lib/slots";
 
 type Status = "idle" | "sending" | "done" | "error" | "taken";
 const cfg = site.booking;
@@ -52,7 +52,7 @@ export function BookingForm({ lang, dict }: { lang: Locale; dict: Dictionary }) 
     if (!cfg.apiUrl) return;
     fetch(`${cfg.apiUrl}?action=slots`)
       .then((res) => res.json() as Promise<{ slots?: string[] }>)
-      .then((json) => setBooked(new Set(json.slots ?? [])))
+      .then((json) => setBooked(new Set((json.slots ?? []).map(normalizeSlotKey).filter((k): k is string => !!k))))
       .catch(() => {
         /* show all slots; the server still rejects double bookings */
       })
