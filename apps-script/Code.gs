@@ -1,5 +1,5 @@
 /**
- * OneChinese booking backend (Google Apps Script, free). — version 3
+ * OneChinese booking backend (Google Apps Script, free). — version 4
  * - Saves each booking as a row in the "Bookings" sheet
  * - Saves the payment slip to a Google Drive folder
  * - Emails you when someone books
@@ -12,7 +12,7 @@ const CONFIG = {
   SHEET_NAME: "Bookings",
   SLIP_FOLDER_NAME: "OneChinese - สลิปการโอน",
   // Must match the prices on the website (src/content/site.ts → courses)
-  PRICES: { hsk: 600, business: 600, travel: 600, daily: 600 },
+  PRICES: { hsk: 600, hsk2: 500, business: 600, travel: 600, daily: 600 },
   // 10-hour package (src/content/site.ts → booking.package)
   PACKAGE: { hours: 10, price: 5500 },
   // Rows with this status free up their time slots again
