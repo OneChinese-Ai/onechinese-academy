@@ -87,6 +87,8 @@ export function BookingForm({ lang, dict }: { lang: Locale; dict: Dictionary }) 
     return dates.filter((d) => d >= today);
   }, [dates, now]);
   const months = useMemo(() => [...new Set(shownDates.map((d) => d.slice(0, 7)))], [shownDates]);
+  const [monthIdx, setMonthIdx] = useState(0);
+  const month = months[Math.min(monthIdx, months.length - 1)];
   const toggle = (key: string) => {
     if (!picked.includes(key) && isPackage && picked.length >= pkg.hours) return setHitMax(true);
     setHitMax(false);
@@ -231,13 +233,23 @@ export function BookingForm({ lang, dict }: { lang: Locale; dict: Dictionary }) 
         ) : (
           <div className="mt-6 grid gap-8 lg:grid-cols-2">
             <div className="space-y-6">
-              {months.map((m) => {
+              {[month].filter(Boolean).map((m) => {
                 const days = shownDates.filter((d) => d.startsWith(m));
                 const lead = weekday(days[0]);
+                const idx = months.indexOf(m);
+                const nav = "grid size-9 place-items-center rounded-full border border-stone-200 text-lg transition hover:border-brand-600 disabled:invisible";
                 return (
                   <div key={m}>
-                    <div className="mb-3 font-semibold">
-                      {new Date(`${m}-01T00:00:00Z`).toLocaleDateString(localeTag[lang], { timeZone: "UTC", month: "long", year: "numeric" })}
+                    <div className="mb-3 flex items-center justify-between">
+                      <button type="button" className={nav} disabled={idx === 0} onClick={() => setMonthIdx(idx - 1)} aria-label="‹">
+                        ‹
+                      </button>
+                      <span className="font-semibold">
+                        {new Date(`${m}-01T00:00:00Z`).toLocaleDateString(localeTag[lang], { timeZone: "UTC", month: "long", year: "numeric" })}
+                      </span>
+                      <button type="button" className={nav} disabled={idx === months.length - 1} onClick={() => setMonthIdx(idx + 1)} aria-label="›">
+                        ›
+                      </button>
                     </div>
                     <div className="grid grid-cols-7 gap-1 text-center text-xs text-stone-500">
                       {t.weekdays.map((w) => (
