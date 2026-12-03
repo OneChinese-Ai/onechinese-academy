@@ -23,8 +23,29 @@ const HEADERS = [
 ];
 const COL = Object.fromEntries(HEADERS.map((h, i) => [h, i]));
 
+/** Works both inside a Sheet (Extensions → Apps Script) and as a standalone script (creates the Sheet itself). */
+function spreadsheet_() {
+  const active = SpreadsheetApp.getActiveSpreadsheet();
+  if (active) return active;
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty("SHEET_ID");
+  if (id) return SpreadsheetApp.openById(id);
+  const ss = SpreadsheetApp.create("OneChinese Bookings");
+  props.setProperty("SHEET_ID", ss.getId());
+  return ss;
+}
+
+/** Run once from the editor: creates the Sheet + slip folder and asks for permissions. */
+function setup() {
+  sheet_();
+  const folders = DriveApp.getFoldersByName(CONFIG.SLIP_FOLDER_NAME);
+  if (!folders.hasNext()) DriveApp.createFolder(CONFIG.SLIP_FOLDER_NAME);
+  MailApp.getRemainingDailyQuota();
+  Logger.log("พร้อมใช้งาน: " + spreadsheet_().getUrl());
+}
+
 function sheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = spreadsheet_();
   let sh = ss.getSheetByName(CONFIG.SHEET_NAME);
   if (!sh) {
     sh = ss.insertSheet(CONFIG.SHEET_NAME);
@@ -109,7 +130,7 @@ function doPost(e) {
       body:
         `รหัส: ${id}\nชื่อ: ${b.name}\nติดต่อ: ${b.phone} ${b.email || ""}\nคอร์ส: ${b.course}\n` +
         `เวลาเรียน:\n${readable}\n\nยอดเงิน: ${amount} บาท\nสลิป: ${slipUrl || "-"}\n` +
-        `ข้อความ: ${b.note || "-"}\n\nอย่าลืมเช็กยอดในแอปธนาคารก่อนยืนยัน\n${SpreadsheetApp.getActiveSpreadsheet().getUrl()}`,
+        `ข้อความ: ${b.note || "-"}\n\nอย่าลืมเช็กยอดในแอปธนาคารก่อนยืนยัน\n${spreadsheet_().getUrl()}`,
     });
 
     return json_({ ok: true, id });
