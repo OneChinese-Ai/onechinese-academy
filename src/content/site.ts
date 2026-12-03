@@ -26,7 +26,7 @@ export const site = {
      * URL ของ Google Apps Script (ดูวิธีตั้งค่าใน apps-script/README.md)
      * ว่างไว้ = ยังเลือกคอร์ส เวลา และสแกนจ่ายได้ แต่ส่งข้อมูลการจองทางอีเมลแทน
      */
-    apiUrl: "https://script.google.com/macros/s/AKfycbyqFUE8gNPjQZcZWa_zYXyS2-pItb6YJ2Dur2-khVYDWLifc8iOsYABx2aZluvHPD7F7w/exec",
+    apiUrl: "https://script.google.com/macros/s/AKfycbwTLNyBy4etlXNfOz12NsGzPDaiKWMu1ZGrZHU3aJVvuO80fURB2LOqaXt75LwqcnO6TA/exec",
     /** ข้อมูลใน QR พร้อมเพย์ของคุณ (อ่านจาก QR ของ K PLUS) — เว็บจะใส่ยอดเงินให้อัตโนมัติ */
     promptpayPayload: "00020101021129390016A000000677010111031500499901052432953037645802TH6304999A",
     /** ชื่อบัญชีที่ผู้เรียนจะเห็นตอนโอน */
