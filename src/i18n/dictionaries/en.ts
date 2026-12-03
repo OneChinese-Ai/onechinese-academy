@@ -65,6 +65,9 @@ const en: Dictionary = {
     ],
     coursesTitle: "Courses & fees",
     perHour: "THB / hour",
+    packageTitle: "10-hour package",
+    packageDesc: "Works for any course. Pick your times now or schedule them with the teacher later.",
+    packageSave: "Save {save} THB",
     stepsTitle: "How to book",
     steps: [
       { title: "Choose a course and times", desc: "Pick as many days and times as you like, 1 hour per lesson" },
@@ -113,6 +116,12 @@ const en: Dictionary = {
   },
   booking: {
     step1: "Choose a course",
+    planTitle: "Payment option",
+    planHourly: "Pay per hour",
+    planPackage: "{hours}-hour package",
+    packageHint: "Pick up to {hours} hours now. You can schedule the rest with the teacher later.",
+    packageMax: "This package includes up to {hours} hours",
+    packageUsed: "{n} of {hours} hours scheduled",
     step2: "Choose dates and times",
     step2Hint: "Pick as many days and times as you like. Each lesson is 1 hour (Thailand time).",
     loading: "Loading available times…",

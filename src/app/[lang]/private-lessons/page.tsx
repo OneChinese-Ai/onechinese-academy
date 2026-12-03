@@ -17,6 +17,7 @@ export default async function PrivateLessonsPage({ params }: PageProps<"/[lang]/
   const { lang, dict } = await loadPage(params);
   const p = dict.private;
   const nf = new Intl.NumberFormat(lang);
+  const pkg = site.booking.package;
 
   return (
     <>
@@ -49,6 +50,18 @@ export default async function PrivateLessonsPage({ params }: PageProps<"/[lang]/
                 </p>
               </div>
             ))}
+          </div>
+          <div className="mt-4 flex flex-col gap-4 rounded-2xl border-2 border-gold-400 bg-gold-400/10 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h3 className="font-semibold">{p.packageTitle}</h3>
+              <p className="mt-1 text-sm text-stone-600">{p.packageDesc}</p>
+            </div>
+            <div className="shrink-0 sm:text-right">
+              <div className="text-2xl font-bold text-brand-600">{nf.format(pkg.price)} {dict.common.baht}</div>
+              <div className="text-sm font-medium text-stone-600">
+                {p.packageSave.replace("{save}", nf.format(pkg.hours * site.courses[0].price - pkg.price))}
+              </div>
+            </div>
           </div>
         </div>
       </section>

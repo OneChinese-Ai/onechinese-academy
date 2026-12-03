@@ -32,6 +32,8 @@ async function compressImage(file: File): Promise<{ name: string; type: string; 
 export function BookingForm({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const t = dict.booking;
   const [courseId, setCourseId] = useState<string>(site.courses[0].id);
+  const [plan, setPlan] = useState<"hourly" | "package">("hourly");
+  const [hitMax, setHitMax] = useState(false);
   const [booked, setBooked] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(Boolean(cfg.apiUrl));
   const now = useIsClient() ? pageLoadedAt : null;
@@ -44,7 +46,11 @@ export function BookingForm({ lang, dict }: { lang: Locale; dict: Dictionary }) 
   const [showRequired, setShowRequired] = useState(false);
 
   const course = site.courses.find((c) => c.id === courseId)!;
-  const total = picked.length * course.price;
+  const pkg = cfg.package;
+  const isPackage = plan === "package";
+  const total = isPackage ? (picked.length ? pkg.price : 0) : picked.length * course.price;
+  const fill = (s: string, n = 0) => s.replace("{hours}", String(pkg.hours)).replace("{n}", String(n));
+  const courseLabel = isPackage ? `${course.name.th} — ${fill(dict.booking.planPackage)} (${pkg.price} บาท)` : course.name.th;
   const nf = useMemo(() => new Intl.NumberFormat(localeTag[lang]), [lang]);
   const dates = useMemo(() => openDates(cfg), []);
 
@@ -75,8 +81,16 @@ export function BookingForm({ lang, dict }: { lang: Locale; dict: Dictionary }) 
   }, [dates, booked, now]);
 
   const months = useMemo(() => [...new Set(dates.map((d) => d.slice(0, 7)))], [dates]);
-  const toggle = (key: string) =>
+  const toggle = (key: string) => {
+    if (!picked.includes(key) && isPackage && picked.length >= pkg.hours) return setHitMax(true);
+    setHitMax(false);
     setPicked((p) => (p.includes(key) ? p.filter((k) => k !== key) : [...p, key].sort((a, b) => slotTime(a) - slotTime(b))));
+  };
+  const choosePlan = (next: "hourly" | "package") => {
+    setPlan(next);
+    setHitMax(false);
+    if (next === "package") setPicked((p) => p.slice(0, pkg.hours));
+  };
   const dateLabel = (d: string) =>
     new Date(`${d}T00:00:00Z`).toLocaleDateString(localeTag[lang], { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
 
@@ -90,11 +104,13 @@ export function BookingForm({ lang, dict }: { lang: Locale; dict: Dictionary }) 
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" }, // avoids a CORS preflight to Apps Script
         body: JSON.stringify({
-          course: course.name.th,
+          course: courseLabel,
+          plan,
           courseId,
           slots: picked,
           amount: total,
           ...form,
+          note: isPackage ? `[${fill(t.planPackage)} ${pkg.price} บาท] ${form.note}`.trim() : form.note,
           lang,
           slip: slip ? await compressImage(slip) : null,
         }),
@@ -115,6 +131,7 @@ export function BookingForm({ lang, dict }: { lang: Locale; dict: Dictionary }) 
   const mailto = useMemo(() => {
     const lines = [
       `${t.step1}: ${course.name[lang]}`,
+      isPackage && `${t.planTitle}: ${fill(t.planPackage)} (${nf.format(pkg.price)} THB)`,
       `${t.selected}:`,
       ...picked.map((k) => `- ${dateLabel(k.slice(0, 10))} ${slotLabel(k)}`),
       `${t.total}: ${nf.format(total)} THB`,
@@ -125,7 +142,7 @@ export function BookingForm({ lang, dict }: { lang: Locale; dict: Dictionary }) 
     ].filter(Boolean);
     return `mailto:${site.contact.email}?subject=${encodeURIComponent(t.emailSubject)}&body=${encodeURIComponent(lines.join("\n"))}`;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [picked, form, course, total, lang]);
+  }, [picked, form, course, total, lang, plan]);
 
   if (status === "done") {
     return (
@@ -171,12 +188,38 @@ export function BookingForm({ lang, dict }: { lang: Locale; dict: Dictionary }) 
             </label>
           ))}
         </div>
+        <div className="mt-6 text-sm font-semibold">{t.planTitle}</div>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          {(["hourly", "package"] as const).map((id) => (
+            <label
+              key={id}
+              className={`cursor-pointer rounded-2xl border-2 p-4 transition ${
+                plan === id ? "border-brand-600 bg-brand-50" : "border-stone-200 hover:border-stone-300"
+              }`}
+            >
+              <input type="radio" name="plan" className="sr-only" checked={plan === id} onChange={() => choosePlan(id)} />
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="font-semibold">{id === "hourly" ? t.planHourly : fill(t.planPackage)}</span>
+                <span className="font-bold text-brand-600">
+                  ฿{nf.format(id === "hourly" ? course.price : pkg.price)}
+                  {id === "hourly" && <span className="text-sm font-medium">/{t.hours}</span>}
+                </span>
+              </div>
+              {id === "package" && (
+                <div className="mt-1 text-sm text-stone-600">
+                  {dict.private.packageSave.replace("{save}", nf.format(pkg.hours * course.price - pkg.price))}
+                </div>
+              )}
+            </label>
+          ))}
+        </div>
       </div>
 
       {/* 2. Dates & times */}
       <div className={section}>
         {stepTitle(2, t.step2)}
         <p className="mt-2 text-sm text-stone-500">{t.step2Hint}</p>
+        {isPackage && <p className="mt-1 text-sm font-medium text-brand-600">{fill(t.packageHint)}</p>}
         {loading ? (
           <p className="mt-6 text-stone-500">{t.loading}</p>
         ) : (
@@ -267,8 +310,9 @@ export function BookingForm({ lang, dict }: { lang: Locale; dict: Dictionary }) 
 
         <div className="mt-8 border-t border-stone-100 pt-6">
           <div className="font-semibold">
-            {t.selected} {picked.length > 0 && `(${picked.length} ${t.hours})`}
+            {t.selected} {isPackage ? `(${fill(t.packageUsed, picked.length)})` : picked.length > 0 && `(${picked.length} ${t.hours})`}
           </div>
+          {hitMax && <p className="mt-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">{fill(t.packageMax)}</p>}
           {picked.length ? (
             <ul className="mt-3 flex flex-wrap gap-2">
               {picked.map((k) => (
@@ -324,7 +368,7 @@ export function BookingForm({ lang, dict }: { lang: Locale; dict: Dictionary }) 
             </div>
             <div className="flex justify-between text-stone-600">
               <span>
-                {picked.length} {t.hours} × {nf.format(course.price)}
+                {isPackage ? `${fill(t.planPackage)} · ${fill(t.packageUsed, picked.length)}` : `${picked.length} ${t.hours} × ${nf.format(course.price)}`}
               </span>
             </div>
             <div className="flex items-baseline justify-between border-t border-stone-100 pt-3">

@@ -63,6 +63,9 @@ const zh: Dictionary = {
     ],
     coursesTitle: "课程与费用",
     perHour: "泰铢 / 小时",
+    packageTitle: "10 小时课时包",
+    packageDesc: "适用于所有课程，可现在选择时间，也可之后与老师约定",
+    packageSave: "节省 {save} 泰铢",
     stepsTitle: "预约流程",
     steps: [
       { title: "选择课程和时间", desc: "可选多天、多个时段，每节课 1 小时" },
@@ -110,6 +113,12 @@ const zh: Dictionary = {
   },
   booking: {
     step1: "选择课程",
+    planTitle: "付款方式",
+    planHourly: "按小时付费",
+    planPackage: "{hours} 小时课时包",
+    packageHint: "现在最多可选 {hours} 小时，其余课时可之后与老师约定",
+    packageMax: "该课时包最多可选 {hours} 小时",
+    packageUsed: "已选 {n} / {hours} 小时",
     step2: "选择日期和时间",
     step2Hint: "可选择多天、多个时段，每节课 1 小时（泰国时间）",
     loading: "正在加载可预约时间…",
