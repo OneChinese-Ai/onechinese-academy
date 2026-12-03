@@ -46,6 +46,7 @@ function setup() {
 
 function sheet_() {
   const ss = spreadsheet_();
+  if (ss.getSpreadsheetTimeZone() !== "Asia/Bangkok") ss.setSpreadsheetTimeZone("Asia/Bangkok");
   let sh = ss.getSheetByName(CONFIG.SHEET_NAME);
   if (!sh) {
     sh = ss.insertSheet(CONFIG.SHEET_NAME);
@@ -59,11 +60,16 @@ function sheet_() {
 
 /** Slot keys ("2026-12-08T13:00") taken by bookings that aren't cancelled. */
 function bookedSlots_() {
-  const rows = sheet_().getDataRange().getValues().slice(1);
+  const sh = sheet_();
+  const tz = sh.getParent().getSpreadsheetTimeZone();
+  const rows = sh.getDataRange().getValues().slice(1);
   const taken = [];
   rows.forEach((r) => {
-    if (r[COL["สถานะ"]] === CONFIG.CANCELLED_STATUS) return;
-    String(r[COL.slots] || "").split(",").filter(String).forEach((k) => taken.push(k.trim()));
+    if (String(r[COL["สถานะ"]]).trim() === CONFIG.CANCELLED_STATUS) return;
+    const v = r[COL.slots];
+    // Sheets may turn a single "2026-12-08T13:00" into a date: convert it back
+    if (v instanceof Date) return taken.push(Utilities.formatDate(v, tz, "yyyy-MM-dd'T'HH:mm"));
+    String(v || "").split(",").map((k) => k.trim()).filter(Boolean).forEach((k) => taken.push(k));
   });
   return taken;
 }
@@ -121,7 +127,7 @@ function doPost(e) {
     row[COL["สลิป"]] = slipUrl;
     row[COL["ข้อความ"]] = b.note || "";
     row[COL["ภาษา"]] = b.lang || "";
-    row[COL.slots] = slots.join(",");
+    row[COL.slots] = "'" + slots.join(","); // leading ' keeps it as text
     sheet_().appendRow(row);
 
     MailApp.sendEmail({
