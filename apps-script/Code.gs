@@ -1,5 +1,5 @@
 /**
- * OneChinese booking backend (Google Apps Script, free).
+ * OneChinese booking backend (Google Apps Script, free). — version 2
  * - Saves each booking as a row in the "Bookings" sheet
  * - Saves the payment slip to a Google Drive folder
  * - Emails you when someone books
@@ -68,7 +68,7 @@ function bookedSlots_() {
     if (String(r[COL["สถานะ"]]).trim() === CONFIG.CANCELLED_STATUS) return;
     const v = r[COL.slots];
     // Sheets may turn a single "2026-12-08T13:00" into a date: convert it back
-    if (v instanceof Date) return taken.push(Utilities.formatDate(v, tz, "yyyy-MM-dd'T'HH:mm"));
+    if (v && typeof v.getTime === "function") return taken.push(Utilities.formatDate(v, tz, "yyyy-MM-dd'T'HH:mm"));
     String(v || "").split(",").map((k) => k.trim()).filter(Boolean).forEach((k) => taken.push(k));
   });
   return taken;
