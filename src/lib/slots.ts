@@ -35,7 +35,12 @@ export const weekday = (date: string) => new Date(`${date}T00:00:00Z`).getUTCDay
 /** Bookable slot keys for one date, excluding past/too-soon and already booked ones. */
 export function slotsForDate(date: string, cfg: BookingConfig, booked: Set<string>, now: number): string[] {
   const day = weekday(date);
-  const [start, end] = day === 0 || day === 6 ? cfg.weekendHours : cfg.weekdayHours;
+  let [start, end] = day === 0 || day === 6 ? cfg.weekendHours : cfg.weekdayHours;
+  // Lessons already taught may have been outside the usual hours: offer the widest range for past days
+  if (cfg.allowPastDates && slotTime(`${date}T23:00`) < now) {
+    start = Math.min(cfg.weekdayHours[0], cfg.weekendHours[0]);
+    end = Math.max(cfg.weekdayHours[1], cfg.weekendHours[1]);
+  }
   const earliest = now + cfg.minNoticeHours * 3_600_000;
   const out: string[] = [];
   for (let h = start; h < end; h++) {
