@@ -106,7 +106,7 @@ const th = {
     subtitle: "เครื่องมือช่วยเรียนภาษาจีน และแอปอื่นๆ ที่เราพัฒนา",
     ios: "App Store",
     android: "Google Play",
-    web: "เปิดบนเว็บ",
+    web: "เปิดแอป",
   },
   about: {
     title: "เกี่ยวกับเรา",

@@ -105,7 +105,7 @@ const zh: Dictionary = {
     subtitle: "中文学习工具及我们开发的其他应用",
     ios: "App Store",
     android: "Google Play",
-    web: "网页版",
+    web: "打开应用",
   },
   about: {
     title: "关于我们",

@@ -107,7 +107,7 @@ const en: Dictionary = {
     subtitle: "Chinese learning tools and other apps we build",
     ios: "App Store",
     android: "Google Play",
-    web: "Open on the web",
+    web: "Open app",
   },
   about: {
     title: "About us",

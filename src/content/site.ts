@@ -48,7 +48,7 @@ export const site = {
       name: "Lingxi",
       icon: "灵",
       color: "bg-brand-600",
-      links: { ios: "", android: "", web: "" }, // TODO
+      links: { ios: "", android: "", web: "https://lingxi.onechinese.app" },
       text: {
         th: { tagline: "แอปท่องศัพท์ HSK", desc: "ฝึกจำคำศัพท์ภาษาจีนตามระดับ HSK ทีละนิดทุกวัน" },
         en: { tagline: "HSK vocabulary app", desc: "Build your Chinese vocabulary level by level, a little every day." },
@@ -60,7 +60,7 @@ export const site = {
       name: "椰子大亨",
       icon: "🥥",
       color: "bg-emerald-600",
-      links: { ios: "", android: "", web: "" }, // TODO
+      links: { ios: "", android: "", web: "https://tycoon.onechinese.app" },
       text: {
         th: { tagline: "เกมสำหรับคนทำธุรกิจส่งออกมะพร้าว", desc: "เกมสำหรับผู้ประกอบการและคนที่ทำธุรกิจส่งออกมะพร้าว" },
         en: { tagline: "A game for coconut exporters", desc: "A game for entrepreneurs and people working in the coconut export business." },
