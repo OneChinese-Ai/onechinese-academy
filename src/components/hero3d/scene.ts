@@ -35,7 +35,7 @@ import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
 import { glyphs, type GlyphChar } from "./glyphs";
 
 /**
- * The 3D hero artwork: a gold 中 set in front of a cinnabar moon, inside slowly
+ * The 3D hero artwork: a gold 华 set in front of a cinnabar moon, inside slowly
  * turning armillary rings, with smaller characters and gold dust drifting around it.
  * Plain three.js, no assets to download: reflections come from a studio built in code.
  */
@@ -58,7 +58,7 @@ function glyphGeometry(char: GlyphChar, depth: number, bevel: number) {
     else if (cmd === "Q") path.quadraticCurveTo(n[0], -n[1], (x = n[2]), -(y = n[3]));
     else path.currentPath?.closePath();
   }
-  // createShapes works out which contours are holes (the counters of 中, 语 …)
+  // createShapes works out which contours are holes (the counters of 语, 道 …)
   (path as ShapePath & { userData: unknown }).userData = { style: { fillRule: "nonzero" } };
   const geometry = new ExtrudeGeometry(SVGLoader.createShapes(path), {
     depth: depth * 1000,
@@ -168,7 +168,7 @@ export function createHeroScene(canvas: HTMLCanvasElement, onReady: () => void):
   rig.add(moon);
 
   // The character itself.
-  const hero = new Mesh(own(glyphGeometry("中", 0.11, 0.016)), [satinGold, polishedGold]);
+  const hero = new Mesh(own(glyphGeometry("华", 0.11, 0.016)), [satinGold, polishedGold]);
   hero.scale.setScalar(3.1);
   spin.add(hero);
 

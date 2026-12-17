@@ -1,7 +1,7 @@
 import { glyphs } from "./glyphs";
 
 /**
- * Static version of the 3D artwork (gold 中, cinnabar moon, rings). Shown while the WebGL
+ * Static version of the 3D artwork (gold 华, cinnabar moon, rings). Shown while the WebGL
  * scene loads, and kept for visitors without WebGL or who prefer reduced motion.
  */
 export function HeroEmblem({ className = "" }: { className?: string }) {
@@ -31,10 +31,10 @@ export function HeroEmblem({ className = "" }: { className?: string }) {
         <ellipse rx="322" ry="60" strokeWidth="1.2" transform="rotate(72)" />
       </g>
       <path
-        d={glyphs["中"].d}
+        d={glyphs["华"].d}
         fill="url(#emblem-gold)"
         filter="url(#emblem-shadow)"
-        transform="scale(0.31) translate(-521 380)"
+        transform="scale(0.31) translate(-504 380)"
       />
     </svg>
   );
