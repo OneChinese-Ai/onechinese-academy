@@ -25,18 +25,23 @@ const zh: Dictionary = {
   home: {
     hero: {
       badge: "一对一中文课",
-      title: "一对一学中文，直达你的目标",
+      title: "一对一学中文",
+      titleAccent: "直达你的目标",
+      scroll: "向下滚动",
       subtitle: "由 OneChinese 创始人亲自授课。课程根据你的水平和目标量身定制——日常会话、HSK 考试或职场中文。",
       primaryCta: "预约课程",
       secondaryCta: "了解详情",
     },
+    motto: { pinyin: "xué wú zhǐ jìng", meaning: "求知之路，永无止境" },
     services: {
+      eyebrow: "我们的服务",
       title: "OneChinese 提供什么",
       private: { title: "一对一课程", desc: "创始人亲自授课，时间自由选择" },
       group: { title: "小组课", desc: "与同水平的同学一起学，费用更低" },
       apps: { title: "应用", desc: "OneChinese 出品的学习应用和游戏" },
     },
     why: {
+      eyebrow: "优势",
       title: "为什么选择一对一",
       items: [
         { title: "目标明确", desc: "课程专为你设计，不学多余的内容" },
@@ -45,7 +50,9 @@ const zh: Dictionary = {
         { title: "泰语讲解", desc: "更容易理解语法和中文思维方式" },
       ],
     },
+    courses: { eyebrow: "课程" },
     cta: {
+      eyebrow: "即刻开始",
       title: "准备好开始了吗？",
       subtitle: "选择合适的课程和时间，即可通过 PromptPay 付款",
       button: "预约课程",

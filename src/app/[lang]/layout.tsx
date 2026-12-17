@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Inter, Noto_Sans_Thai } from "next/font/google";
+import { Cormorant_Garamond, Inter, Noto_Sans_Thai, Noto_Serif_Thai } from "next/font/google";
 import { hasLocale, htmlLang, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { site } from "@/content/site";
@@ -13,6 +13,19 @@ const notoThai = Noto_Sans_Thai({
   subsets: ["thai"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-noto-thai",
+});
+
+// Display faces for headings: Cormorant for Latin text, Noto Serif Thai for Thai.
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
+});
+const notoSerifThai = Noto_Serif_Thai({
+  subsets: ["thai"],
+  weight: ["500", "600", "700"],
+  variable: "--font-noto-serif-thai",
 });
 
 // Only the languages listed in config exist; anything else is a 404.
@@ -50,10 +63,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const dict = await getDictionary(lang);
 
   return (
-    <html lang={htmlLang[lang]} className={`${inter.variable} ${notoThai.variable} antialiased`}>
+    <html lang={htmlLang[lang]} className={`${inter.variable} ${notoThai.variable} ${cormorant.variable} ${notoSerifThai.variable} antialiased`}>
       <body className="flex min-h-screen flex-col">
         {site.showDraftNotice && (
-          <div className="bg-gold-400 px-4 py-1.5 text-center text-xs font-medium text-ink">
+          <div className="border-b border-gold-500/20 bg-obsidian-950 px-4 py-1.5 text-center text-xs font-medium tracking-wide text-gold-300">
             {dict.draftNotice}
           </div>
         )}

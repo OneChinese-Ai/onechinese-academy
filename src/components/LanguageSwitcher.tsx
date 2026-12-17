@@ -10,7 +10,7 @@ export function LanguageSwitcher({ lang, label }: { lang: Locale; label: string 
   const rest = pathname.split("/").filter(Boolean).slice(1).join("/");
 
   return (
-    <nav aria-label={label} className="flex items-center rounded-full bg-stone-100 p-1 text-xs font-medium">
+    <nav aria-label={label} className="flex items-center rounded-full border border-white/10 bg-white/5 p-1 text-xs font-medium">
       {locales.map((l) => (
         <Link
           key={l}
@@ -21,7 +21,7 @@ export function LanguageSwitcher({ lang, label }: { lang: Locale; label: string 
             document.cookie = `NEXT_LOCALE=${l}; path=/; max-age=31536000; samesite=lax`;
           }}
           className={`rounded-full px-2.5 py-1 transition ${
-            l === lang ? "bg-white text-ink shadow-sm" : "text-stone-500 hover:text-ink"
+            l === lang ? "bg-gold-300 text-obsidian-950 shadow-sm" : "text-ivory/60 hover:text-ivory"
           }`}
         >
           {localeLabels[l]}

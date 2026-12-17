@@ -20,7 +20,7 @@ export default async function GroupClassesPage({ params }: PageProps<"/[lang]/gr
   return (
     <>
       <PageHeader title={g.title} subtitle={g.subtitle} />
-      <section className="mx-auto max-w-3xl px-6 pb-24">
+      <section className="mx-auto max-w-3xl px-6 pt-16 pb-24">
         <div className="rounded-3xl border border-stone-200 p-8 text-center sm:p-12">
           <span className="inline-block rounded-full bg-gold-400 px-3 py-1 text-sm font-semibold text-ink">{g.badge}</span>
           <p className="mx-auto mt-6 max-w-xl text-lg text-stone-700">{g.desc}</p>
