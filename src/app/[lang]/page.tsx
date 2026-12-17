@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { loadPage } from "@/i18n/page-utils";
@@ -7,6 +8,7 @@ import { Hanzi } from "@/components/Hanzi";
 import { TiltCard } from "@/components/TiltCard";
 import { Hero3D } from "@/components/hero3d/Hero3D";
 import { HeroEmblem } from "@/components/hero3d/HeroEmblem";
+import { InkMountains } from "@/components/InkMountains";
 import type { GlyphChar } from "@/components/hero3d/glyphs";
 
 /** Thin gold line icons for the "why" list */
@@ -30,6 +32,49 @@ const whyIcons: ReactNode[] = [
   </g>,
 ];
 
+/** Line icons for the service cards */
+const serviceIcons = {
+  private: (
+    <g>
+      <circle cx="12" cy="8" r="3.5" />
+      <path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5" />
+    </g>
+  ),
+  group: (
+    <g>
+      <circle cx="9" cy="9" r="3" />
+      <path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" />
+      <circle cx="17" cy="8" r="2.5" />
+      <path d="M16.5 13.6c2.6.2 4.5 2 4.5 4.9" />
+    </g>
+  ),
+  study: <path d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2Zm0 0v13" />,
+  game: (
+    <g>
+      <path d="M7 8h10a4.5 4.5 0 0 1 4.4 5.5l-.6 2.6a2.4 2.4 0 0 1-4.2 1L15 15.5H9l-1.6 1.6a2.4 2.4 0 0 1-4.2-1l-.6-2.6A4.5 4.5 0 0 1 7 8Z" />
+      <path d="M8 10.5v3M6.5 12h3" />
+      <circle cx="15.5" cy="11" r="0.6" fill="currentColor" />
+      <circle cx="17.5" cy="13" r="0.6" fill="currentColor" />
+    </g>
+  ),
+} satisfies Record<string, ReactNode>;
+
+/** Artwork for the service cards of each app in `site.apps` (anything not listed gets the last entry) */
+const appArt: Record<string, { icon: ReactNode; char: GlyphChar }> = {
+  lingxi: { icon: serviceIcons.study, char: "文" },
+  default: { icon: serviceIcons.game, char: "道" },
+};
+
+/** Picture and character for each course card (courses not listed get the last entry) */
+const courseArt: Record<string, { char: GlyphChar; scene: string }> = {
+  hsk: { char: "考", scene: "pavilion" },
+  hsk2: { char: "级", scene: "lantern" },
+  business: { char: "商", scene: "mountain" },
+  travel: { char: "旅", scene: "water" },
+  daily: { char: "话", scene: "blossom" },
+  default: { char: "文", scene: "mountain" },
+};
+
 const motto: GlyphChar[] = ["学", "无", "止", "境"];
 
 function Diamond({ className = "" }: { className?: string }) {
@@ -51,11 +96,24 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const pkg = site.booking.package;
   const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
-  const serviceCards: { title: string; desc: string; href: string; char: GlyphChar; badge: string | null; featured: boolean }[] = [
-    { ...services.private, href: `/${lang}/private-lessons`, char: "一", badge: null, featured: true },
-    { ...services.group, href: `/${lang}/group-classes`, char: "学", badge: dict.common.comingSoon, featured: false },
-    { ...services.apps, href: `/${lang}/apps`, char: "语", badge: null, featured: false },
+  type ServiceCard = { title: string; desc: string; href: string; external: boolean; label: string; icon: ReactNode; char: GlyphChar; badge: string | null; featured: boolean };
+  const serviceCards: ServiceCard[] = [
+    { ...services.private, href: `/${lang}/private-lessons`, external: false, label: dict.common.learnMore, icon: serviceIcons.private, char: "一", badge: null, featured: true },
+    { ...services.group, href: `/${lang}/group-classes`, external: false, label: dict.common.learnMore, icon: serviceIcons.group, char: "学", badge: dict.common.comingSoon, featured: false },
+    ...site.apps.map((app): ServiceCard => ({
+      title: app.name,
+      desc: app.text[lang].tagline,
+      href: app.links.web || `/${lang}/apps`,
+      external: Boolean(app.links.web),
+      label: app.links.web ? dict.apps.web : dict.common.learnMore,
+      ...(appArt[app.id] ?? appArt.default),
+      badge: null,
+      featured: false,
+    })),
   ];
+  // The package tile fills whatever is left of the last row of course cards.
+  const courseCount = site.courses.length;
+  const packageSpan = `${courseCount % 2 === 0 ? "sm:col-span-2" : ""} ${["lg:col-span-3", "lg:col-span-2", "lg:col-span-1"][courseCount % 3]}`;
 
   return (
     <div className="bg-obsidian-950 text-ivory">
@@ -107,8 +165,10 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         <div className="relative z-10 border-t border-white/[0.07] bg-obsidian-950/40 backdrop-blur-sm">
           <ul className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 tracking-lux px-6 py-5 text-xs font-medium text-ivory/55 sm:gap-x-8">
             {why.items.map((item, i) => (
-              <li key={item.title} className="flex items-center gap-x-6 sm:gap-x-8">
-                {i > 0 && <Diamond className="opacity-70" />}
+              <li key={item.title} className="flex items-center gap-2.5">
+                <svg viewBox="0 0 24 24" aria-hidden className="size-[1.15rem] shrink-0 text-gold-300" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+                  {whyIcons[i]}
+                </svg>
                 {item.title}
               </li>
             ))}
@@ -119,6 +179,63 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
               </span>
             </li>
           </ul>
+        </div>
+      </section>
+
+      {/* ── Services ─────────────────────────────────────────────────────── */}
+      <section className="mx-auto max-w-7xl px-6 py-20 sm:py-28">
+        <header className="reveal max-w-2xl">
+          <span className="eyebrow">{services.eyebrow}</span>
+          <h2 className="mt-5 text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">{services.title}</h2>
+        </header>
+        <div className="mt-12 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+          {serviceCards.map((s) => {
+            const body = (
+              <>
+                {/* clipped backdrop: glow + oversized character */}
+                <span aria-hidden className="absolute inset-0 overflow-hidden rounded-[inherit]">
+                  {s.featured && (
+                    <span className="absolute inset-0 bg-[radial-gradient(90%_70%_at_100%_0%,rgb(154_27_43/0.55),transparent_70%)]" />
+                  )}
+                  <Hanzi char={s.char} className="absolute -right-8 -bottom-12 h-48 w-auto fill-gold-200/[0.05] transition duration-700 group-hover:fill-gold-200/[0.09]" />
+                </span>
+
+                <span className="lift-2 flex items-start justify-between gap-2">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-full border border-gold-400/40 bg-gradient-to-br from-gold-300/15 to-transparent shadow-[0_0_40px_-8px_rgb(211_174_104/0.5)] sm:size-14">
+                    <svg viewBox="0 0 24 24" aria-hidden className="size-6 text-gold-200 sm:size-7" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+                      {s.icon}
+                    </svg>
+                  </span>
+                  {s.badge && (
+                    <span className="rounded-full border border-gold-400/40 bg-gold-400/10 px-2.5 py-1 text-[0.65rem] font-semibold tracking-wider whitespace-nowrap text-gold-200">
+                      {s.badge}
+                    </span>
+                  )}
+                </span>
+
+                <h3 className="font-display lift-1 mt-6 text-xl font-semibold sm:text-2xl">{s.title}</h3>
+                <p className="lift-1 mt-2 flex-1 text-sm leading-relaxed text-ivory/60">{s.desc}</p>
+                <span className="lift-1 mt-6 inline-flex items-center gap-2 text-sm font-semibold tracking-wide text-gold-300">
+                  {s.label}
+                  <Arrow />
+                </span>
+              </>
+            );
+            const cls = "panel-lux group flex h-full flex-col p-5 [transform-style:preserve-3d] sm:p-7";
+            return (
+              <TiltCard key={s.href} className="reveal">
+                {s.external ? (
+                  <a href={s.href} target="_blank" rel="noopener noreferrer" className={cls}>
+                    {body}
+                  </a>
+                ) : (
+                  <Link href={s.href} className={cls}>
+                    {body}
+                  </Link>
+                )}
+              </TiltCard>
+            );
+          })}
         </div>
       </section>
 
@@ -153,124 +270,118 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-obsidian-900 to-transparent sm:w-48" />
       </section>
 
-      {/* ── Services ─────────────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-7xl px-6 py-28 sm:py-36">
-        <header className="reveal max-w-2xl">
-          <span className="eyebrow">{services.eyebrow}</span>
-          <h2 className="mt-5 text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">{services.title}</h2>
-        </header>
-        <div className="mt-16 grid gap-6 md:grid-cols-3">
-          {serviceCards.map((s, i) => (
-            <TiltCard key={s.href} className="reveal">
-              <Link href={s.href} className="panel-lux group flex h-full min-h-[24rem] flex-col p-8 [transform-style:preserve-3d] sm:p-9">
-                {/* clipped backdrop: glow + oversized character */}
-                <span aria-hidden className="absolute inset-0 overflow-hidden rounded-[inherit]">
-                  {s.featured && (
-                    <span className="absolute inset-0 bg-[radial-gradient(90%_70%_at_100%_0%,rgb(154_27_43/0.55),transparent_70%)]" />
-                  )}
-                  <Hanzi char={s.char} className="absolute -right-10 -bottom-14 h-64 w-auto fill-gold-200/[0.05] transition duration-700 group-hover:fill-gold-200/[0.09]" />
-                </span>
-
-                <span className="lift-1 flex items-center justify-between">
-                  <span className="font-display text-lg tracking-[0.2em] text-gold-300/80">0{i + 1}</span>
-                  {s.badge && (
-                    <span className="rounded-full border border-gold-400/40 bg-gold-400/10 px-3 py-1 text-[0.7rem] font-semibold tracking-wider text-gold-200">
-                      {s.badge}
-                    </span>
-                  )}
-                </span>
-
-                <span className="lift-2 mt-10 grid size-16 place-items-center rounded-full border border-gold-400/40 bg-gradient-to-br from-gold-300/15 to-transparent shadow-[0_0_40px_-8px_rgb(211_174_104/0.5)]">
-                  <Hanzi char={s.char} className="h-8 w-auto fill-gold-200" />
-                </span>
-
-                <h3 className="font-display lift-1 mt-8 text-3xl font-semibold">{s.title}</h3>
-                <p className="lift-1 mt-3 flex-1 leading-relaxed text-ivory/60">{s.desc}</p>
-                <span className="lift-1 mt-8 inline-flex items-center gap-2 text-sm font-semibold tracking-wide text-gold-300">
-                  {dict.common.learnMore}
-                  <Arrow />
-                </span>
-              </Link>
-            </TiltCard>
-          ))}
-        </div>
-      </section>
-
-      {/* ── Why one-on-one ───────────────────────────────────────────────── */}
-      <section className="grain relative isolate border-y border-gold-500/15 bg-obsidian-900">
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10 bg-[radial-gradient(50%_80%_at_0%_100%,rgb(154_27_43/0.22),transparent_70%)]"
-        />
-        <div className="mx-auto max-w-7xl px-6 py-28 sm:py-36">
+      {/* ── Why one-on-one: light, over ink-wash mountains ───────────────── */}
+      <section className="relative isolate overflow-hidden bg-paper text-ink">
+        <InkMountains className="absolute inset-x-0 bottom-0 -z-10 h-[70%] w-full" />
+        <div className="mx-auto max-w-7xl px-6 py-24 sm:py-32">
           <header className="reveal mx-auto max-w-2xl text-center">
-            <span className="eyebrow after:h-px after:w-10 after:bg-gradient-to-l after:from-transparent after:to-gold-400 after:content-['']">
+            <span className="eyebrow on-light after:h-px after:w-10 after:bg-gradient-to-l after:from-transparent after:to-gold-500 after:content-['']">
               {why.eyebrow}
             </span>
             <h2 className="mt-5 text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">{why.title}</h2>
+            {/* brush stroke */}
+            <svg viewBox="0 0 240 14" aria-hidden className="mx-auto mt-3 h-3.5 w-52 fill-brand-600">
+              <path d="M3 9.5C38 3.5 92 1.8 138 3.2c36 1.1 70 3.4 99 7.3-31-1.6-64-2.4-99-2.2C92 8.6 42 10 6 12.6 2.4 12.9 0.8 10 3 9.5Z" />
+            </svg>
           </header>
-          <div className="mt-20 grid gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-0 lg:divide-x lg:divide-white/[0.08]">
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {why.items.map((item, i) => (
-              <div key={item.title} className="reveal lg:px-9 lg:first:pl-0 lg:last:pr-0">
-                <div className="flex items-center justify-between">
-                  <svg viewBox="0 0 24 24" aria-hidden className="size-10 text-gold-300" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
+              <div
+                key={item.title}
+                className="reveal flex gap-5 rounded-3xl border border-gold-500/25 bg-white/75 p-6 shadow-[0_24px_50px_-32px_rgb(67_10_19/0.45)] backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgb(67_10_19/0.5)] sm:block sm:p-7"
+              >
+                <span className="grid size-14 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-brand-200/70">
+                  <svg viewBox="0 0 24 24" aria-hidden className="size-7" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
                     {whyIcons[i]}
                   </svg>
-                  <span className="text-gold-foil font-display text-5xl font-semibold opacity-60">0{i + 1}</span>
+                </span>
+                <div>
+                  <h3 className="font-display text-2xl font-semibold sm:mt-6">{item.title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-stone-600 sm:mt-2.5">{item.desc}</p>
                 </div>
-                <div className="mt-7 h-px w-full bg-gradient-to-r from-gold-400/60 to-transparent" />
-                <h3 className="font-display mt-7 text-2xl font-semibold">{item.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-ivory/60">{item.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── Courses, set like a menu ─────────────────────────────────────── */}
-      <section className="mx-auto max-w-5xl px-6 py-28 sm:py-36">
-        <header className="reveal text-center">
-          <span className="eyebrow after:h-px after:w-10 after:bg-gradient-to-l after:from-transparent after:to-gold-400 after:content-['']">
-            {dict.home.courses.eyebrow}
-          </span>
-          <h2 className="mt-5 text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">{dict.private.coursesTitle}</h2>
-        </header>
-        <ul className="mt-14 border-y border-white/10">
-          {site.courses.map((c) => (
-            <li key={c.id} className="reveal border-b border-white/[0.07] last:border-b-0">
-              <Link href={bookingHref(lang)} className="group flex flex-col gap-2 py-7 transition-colors sm:flex-row sm:items-baseline sm:gap-5">
-                <div className="sm:max-w-md">
-                  <h3 className="font-display text-2xl font-semibold transition-colors group-hover:text-gold-200">{c.name[lang]}</h3>
-                  <p className="mt-1 text-sm text-ivory/50">{c.desc[lang]}</p>
-                </div>
-                <span aria-hidden className="hidden flex-1 translate-y-[-0.3em] border-b border-dotted border-gold-500/35 sm:block" />
-                <p className="shrink-0 whitespace-nowrap">
-                  <span className="text-gold-foil font-display text-4xl font-semibold">{nf.format(c.price)}</span>
-                  <span className="ml-2 text-xs tracking-wider text-ivory/50">{dict.private.perHour}</span>
+      {/* ── Courses: picture cards ───────────────────────────────────────── */}
+      <section className="border-t border-gold-500/20 bg-paper text-ink">
+        <div className="mx-auto max-w-7xl px-6 py-24 sm:py-32">
+          <header className="reveal flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <span className="eyebrow on-light">{dict.home.courses.eyebrow}</span>
+              <h2 className="mt-5 text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">{dict.private.coursesTitle}</h2>
+            </div>
+            <Link
+              href={`/${lang}/private-lessons`}
+              className="group inline-flex items-center gap-2.5 rounded-full border border-ink/25 px-6 py-3 text-sm font-semibold transition hover:border-brand-600 hover:text-brand-600"
+            >
+              {dict.common.learnMore}
+              <Arrow />
+            </Link>
+          </header>
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {site.courses.map((c) => {
+              const art = courseArt[c.id] ?? courseArt.default;
+              return (
+                <Link
+                  key={c.id}
+                  href={bookingHref(lang)}
+                  className="reveal group relative isolate flex min-h-[15.5rem] sm:min-h-[19rem] flex-col justify-end overflow-hidden rounded-3xl bg-brand-900 p-7 text-ivory shadow-[0_30px_60px_-30px_rgb(67_10_19/0.75)]"
+                >
+                  <Image
+                    src={`${base}/brand/scene-${art.scene}.webp`}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+                    className="-z-20 object-cover transition duration-700 group-hover:scale-105"
+                  />
+                  <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[#1d0509] via-[#33080f]/80 to-[#33080f]/25" />
+                  <Hanzi char={art.char} className="absolute top-5 right-5 h-20 w-auto fill-gold-200 drop-shadow-[0_6px_18px_rgb(0_0_0/0.6)] transition duration-500 group-hover:scale-105" />
+                  <h3 className="font-display text-2xl font-semibold">{c.name[lang]}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-ivory/70">{c.desc[lang]}</p>
+                  <div className="mt-5 flex items-end justify-between border-t border-gold-300/25 pt-4">
+                    <p className="whitespace-nowrap">
+                      <span className="text-gold-foil font-display text-4xl font-semibold">{nf.format(c.price)}</span>
+                      <span className="ml-2 text-xs tracking-wider text-ivory/60">{dict.private.perHour}</span>
+                    </p>
+                    <span className="grid size-10 place-items-center rounded-full border border-gold-300/50 text-gold-200 transition group-hover:bg-gold-300 group-hover:text-obsidian-950">
+                      <Arrow />
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+            {/* package */}
+            <Link
+              href={bookingHref(lang)}
+              className={`reveal group relative flex min-h-[15.5rem] sm:min-h-[19rem] flex-col justify-end overflow-hidden rounded-3xl border border-gold-500/60 bg-gradient-to-br from-gold-100 via-[#fbf3df] to-white p-7 shadow-[0_30px_60px_-34px_rgb(148_112_47/0.7)] ${packageSpan}`}
+            >
+              <span className="absolute top-6 left-7 rounded-full bg-brand-600 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-white">
+                {dict.private.packageSave.replace("{save}", nf.format(pkg.hours * site.courses[0].price - pkg.price))}
+              </span>
+              <span aria-hidden className="font-display absolute top-3 right-6 text-8xl leading-none font-semibold text-gold-500/25">
+                {pkg.hours}
+              </span>
+              <h3 className="font-display text-2xl font-semibold">{dict.private.packageTitle}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-stone-600">{dict.private.packageDesc}</p>
+              <div className="mt-5 flex items-end justify-between border-t border-gold-500/40 pt-4">
+                <p className="whitespace-nowrap">
+                  <span className="font-display text-4xl font-semibold text-brand-600">{nf.format(pkg.price)}</span>
+                  <span className="ml-2 text-xs tracking-wider text-stone-500">{dict.common.baht}</span>
                 </p>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <div className="panel-lux reveal mt-10 flex flex-col gap-5 p-7 sm:flex-row sm:items-center sm:justify-between sm:p-9">
-          <div>
-            <h3 className="font-display text-2xl font-semibold text-gold-200">{dict.private.packageTitle}</h3>
-            <p className="mt-1.5 text-sm text-ivory/55">{dict.private.packageDesc}</p>
-          </div>
-          <div className="shrink-0 sm:text-right">
-            <p className="whitespace-nowrap">
-              <span className="text-gold-foil font-display text-4xl font-semibold">{nf.format(pkg.price)}</span>
-              <span className="ml-2 text-xs tracking-wider text-ivory/50">{dict.common.baht}</span>
-            </p>
-            <p className="mt-1 text-xs font-medium tracking-wide text-gold-300">
-              {dict.private.packageSave.replace("{save}", nf.format(pkg.hours * site.courses[0].price - pkg.price))}
-            </p>
+                <span className="grid size-10 place-items-center rounded-full border border-brand-600/50 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white">
+                  <Arrow />
+                </span>
+              </div>
+            </Link>
           </div>
         </div>
       </section>
 
       {/* ── Call to action ───────────────────────────────────────────────── */}
-      <section className="px-6 pb-28 sm:pb-36">
+      <section className="bg-paper px-6 pb-24 sm:pb-32">
         <div className="grain reveal relative isolate mx-auto max-w-7xl overflow-hidden rounded-[2rem] border border-gold-500/30 bg-[radial-gradient(120%_150%_at_0%_0%,#8a1626,#33080f_50%,#0d0b0a_90%)] px-8 py-24 text-center shadow-[0_40px_120px_-40px_rgb(154_27_43/0.7)] sm:py-28">
           <svg viewBox="-300 -300 600 600" aria-hidden className="absolute top-1/2 left-1/2 -z-10 w-[min(120vw,60rem)] -translate-x-1/2 -translate-y-1/2 fill-none stroke-gold-300/15">
             <circle r="140" />
