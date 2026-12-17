@@ -15,7 +15,7 @@ export default async function AppsPage({ params }: PageProps<"/[lang]/apps">) {
   return (
     <>
       <PageHeader title={a.title} subtitle={a.subtitle} />
-      <section className="mx-auto grid max-w-5xl gap-6 px-6 pb-24 md:grid-cols-2">
+      <section className="mx-auto grid max-w-5xl gap-6 px-6 pt-16 pb-24 md:grid-cols-2">
         {site.apps.map((app) => {
           const text = app.text[lang];
           const links = (

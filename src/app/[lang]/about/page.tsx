@@ -21,7 +21,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
   return (
     <>
       <PageHeader title={about.title} />
-      <section className="mx-auto max-w-3xl px-6 pb-16">
+      <section className="mx-auto max-w-3xl px-6 pt-16 pb-16">
         <p className="text-center text-lg leading-relaxed text-stone-700">{about.intro}</p>
       </section>
 

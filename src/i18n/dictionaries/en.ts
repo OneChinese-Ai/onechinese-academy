@@ -26,19 +26,24 @@ const en: Dictionary = {
   home: {
     hero: {
       badge: "Private Chinese lessons",
-      title: "One-on-one Chinese lessons, built around your goals",
+      title: "One-on-one Chinese lessons,",
+      titleAccent: "built around your goals",
+      scroll: "Scroll",
       subtitle:
         "Learn directly with the founder of OneChinese. Every lesson is tailored to your level and goals — conversation, HSK exams or Chinese for work.",
       primaryCta: "Book a lesson",
       secondaryCta: "Learn more",
     },
+    motto: { pinyin: "xué wú zhǐ jìng", meaning: "Learning knows no bounds" },
     services: {
+      eyebrow: "What we offer",
       title: "What OneChinese offers",
       private: { title: "Private lessons", desc: "Learn directly with the founder, at times that suit you" },
       group: { title: "Group classes", desc: "Learn with others at your level, at a lower price" },
       apps: { title: "Apps", desc: "Learning apps and games from OneChinese" },
     },
     why: {
+      eyebrow: "The difference",
       title: "Why one-on-one?",
       items: [
         { title: "Focused on you", desc: "Lessons designed for you alone — nothing you don't need" },
@@ -47,7 +52,9 @@ const en: Dictionary = {
         { title: "Explained in Thai", desc: "Grammar and the Chinese way of thinking, made easy to grasp" },
       ],
     },
+    courses: { eyebrow: "Courses" },
     cta: {
+      eyebrow: "Begin today",
       title: "Ready to start?",
       subtitle: "Choose a course and time that suits you, and pay instantly by PromptPay",
       button: "Book a lesson",

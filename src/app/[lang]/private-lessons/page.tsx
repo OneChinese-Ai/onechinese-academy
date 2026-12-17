@@ -24,7 +24,7 @@ export default async function PrivateLessonsPage({ params }: PageProps<"/[lang]/
       <PageHeader title={p.title} subtitle={p.subtitle} />
 
       {/* Who it's for + topics */}
-      <section className="mx-auto grid max-w-6xl gap-12 px-6 pb-20 lg:grid-cols-[1fr_1.4fr]">
+      <section className="mx-auto grid max-w-6xl gap-12 px-6 pt-16 pb-20 lg:grid-cols-[1fr_1.4fr]">
         <div>
           <h2 className="text-2xl font-bold">{p.forWhoTitle}</h2>
           <ul className="mt-6 space-y-4">

@@ -26,7 +26,7 @@ export function NavLinks({
             <Link
               href={href}
               aria-current={active ? "page" : undefined}
-              className={`${linkClassName} ${active ? "text-brand-600" : "text-stone-600 hover:text-ink"}`}
+              className={`${linkClassName} ${active ? "text-gold-300" : "text-ivory/70 hover:text-ivory"}`}
             >
               {labels[key]}
             </Link>
