@@ -36,7 +36,8 @@ import { glyphs, type GlyphChar } from "./glyphs";
 
 /**
  * The 3D hero artwork: a gold 华 set in front of a cinnabar moon, inside slowly
- * turning armillary rings, with smaller characters and gold dust drifting around it.
+ * turning armillary rings, with smaller characters and gold dust drifting around it,
+ * and a shooting star crossing the sky behind it every few seconds.
  * Plain three.js, no assets to download: reflections come from a studio built in code.
  */
 
@@ -265,6 +266,65 @@ export function createHeroScene(canvas: HTMLCanvasElement, onReady: () => void):
   const dust = new Points(dustGeometry, dustMaterial);
   rig.add(dust);
 
+  // Shooting star: a streak of light that crosses the night sky behind the artwork.
+  const METEOR_EVERY = 3000; // milliseconds, by the wall clock
+  const METEOR_Z = -2.6;
+  const METEOR_WIDTH = 0.22;
+  const meteor = new Mesh(
+    own(new PlaneGeometry(1, 1)),
+    own(
+      new ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: AdditiveBlending,
+        uniforms: { uOpacity: { value: 0 }, uAspect: { value: 1 } },
+        vertexShader: /* glsl */ `
+          varying vec2 vUv;
+          void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: /* glsl */ `
+          varying vec2 vUv;
+          uniform float uOpacity;
+          uniform float uAspect;
+          void main() {
+            // the head is at uv.x = 1; the tail thins out and fades behind it
+            float along = vUv.x;
+            float width = mix(0.1, 1.0, along * along);
+            float a = abs(vUv.y - 0.5) * 2.0 / width;
+            float streak = (exp(-a * a * 18.0) + exp(-a * a * 3.0) * 0.35) * pow(along, 1.8) * smoothstep(1.0, 0.97, along);
+            // a round spark at the tip (uAspect undoes the stretch of the quad)
+            vec2 tip = vec2((along - 0.965) * uAspect, vUv.y - 0.5);
+            float spark = exp(-dot(tip, tip) * 40.0) * 1.3;
+            vec3 col = mix(vec3(1.0, 0.76, 0.45), vec3(1.0, 0.97, 0.9), along);
+            gl_FragColor = vec4(col, (streak + spark) * uOpacity);
+          }`,
+      }),
+    ),
+  );
+  meteor.visible = false;
+  scene.add(meteor);
+  const flight = { start: 0, duration: 1000, x: 0, y: 0, dx: -1, dy: 0, distance: 0 };
+  let nextMeteor = performance.now() + 1800;
+  const launchMeteor = (now: number) => {
+    // size of the view at the meteor's depth
+    const halfH = (camera.position.z - METEOR_Z) * Math.tan(MathUtils.degToRad(camera.fov / 2));
+    const halfW = halfH * camera.aspect;
+    const angle = MathUtils.degToRad(196 + Math.random() * 16); // down and to the left
+    const length = Math.min(1.8 + Math.random() * 1.2, halfW * 0.9);
+    flight.start = now;
+    flight.duration = 850 + Math.random() * 350;
+    flight.x = MathUtils.lerp(-0.15, 1.05, Math.random()) * halfW;
+    flight.y = MathUtils.lerp(0.3, 0.95, Math.random()) * halfH;
+    flight.dx = Math.cos(angle);
+    flight.dy = Math.sin(angle);
+    flight.distance = Math.max(halfW * (0.75 + Math.random() * 0.35), 3.5);
+    meteor.rotation.z = angle;
+    // keep the streak at least ~18px thick so it still reads on a phone
+    const width = Math.max(METEOR_WIDTH, (18 * 2 * halfH) / Math.max(host.clientHeight, 1));
+    meteor.scale.set(length, width, 1);
+    (meteor.material as ShaderMaterial).uniforms.uAspect.value = length / width;
+    meteor.visible = true;
+  };
+
   // A small light that follows the pointer adds a moving glint on top of the reflections.
   const glint = new PointLight("#fff2d8", 30, 14, 2);
   glint.position.set(2, 2, 5);
@@ -346,6 +406,23 @@ export function createHeroScene(canvas: HTMLCanvasElement, onReady: () => void):
     dustMaterial.uniforms.uTime.value = time;
     (moon.material as ShaderMaterial).uniforms.uTime.value = time;
     glint.position.set(baseX + pointer.sx * 4, baseY - pointer.sy * 3 + 1, 5);
+
+    if (now >= nextMeteor) {
+      nextMeteor += METEOR_EVERY;
+      if (nextMeteor < now) nextMeteor = now + METEOR_EVERY; // after the tab was in the background
+      launchMeteor(now);
+    }
+    if (meteor.visible) {
+      const p = (now - flight.start) / flight.duration;
+      if (p >= 1) {
+        meteor.visible = false;
+      } else {
+        const travelled = flight.distance * p;
+        meteor.position.set(flight.x + flight.dx * travelled, flight.y + flight.dy * travelled, METEOR_Z);
+        // flares up quickly, then burns out
+        (meteor.material as ShaderMaterial).uniforms.uOpacity.value = Math.min(p / 0.12, 1) * Math.pow(1 - p, 0.8);
+      }
+    }
 
     renderer.render(scene, camera);
     if (!announced) {
