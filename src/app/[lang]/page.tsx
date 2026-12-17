@@ -49,6 +49,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const { hero, services, why, cta } = dict.home;
   const nf = new Intl.NumberFormat(lang);
   const pkg = site.booking.package;
+  const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
   const serviceCards: { title: string; desc: string; href: string; char: GlyphChar; badge: string | null; featured: boolean }[] = [
     { ...services.private, href: `/${lang}/private-lessons`, char: "一", badge: null, featured: true },
@@ -60,11 +61,17 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
     <div className="bg-obsidian-950 text-ivory">
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
       <section className="grain relative isolate flex min-h-[calc(100svh-4.5rem)] flex-col overflow-hidden bg-obsidian-950">
-        {/* warm light behind the artwork */}
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-20 bg-[radial-gradient(90%_34svh_at_50%_28svh,rgb(154_27_43/0.4),transparent_70%),radial-gradient(60%_22svh_at_50%_28svh,rgb(211_174_104/0.14),transparent_70%)] lg:bg-[radial-gradient(42%_60%_at_73%_50%,rgb(154_27_43/0.42),transparent_70%),radial-gradient(28%_40%_at_73%_50%,rgb(211_174_104/0.16),transparent_70%)]"
-        />
+        {/* night pavilion scene: the backdrop the 3D artwork floats in front of */}
+        <picture className="absolute inset-x-0 top-0 -z-20 block h-[56svh] [mask-image:linear-gradient(to_bottom,black_58%,transparent)] lg:inset-0 lg:h-auto lg:[mask-image:none]">
+          <source media="(min-width: 1024px)" srcSet={`${base}/brand/hero-pavilion.webp`} />
+          <img
+            src={`${base}/brand/hero-pavilion-mobile.webp`}
+            alt=""
+            fetchPriority="high"
+            decoding="async"
+            className="size-full object-cover object-[70%_50%] lg:object-right"
+          />
+        </picture>
         <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[56svh] lg:inset-0 lg:h-auto">
           <Hero3D>
             <HeroEmblem className="absolute top-1/2 left-1/2 w-[min(94vw,50svh)] -translate-x-1/2 -translate-y-1/2 lg:right-[3%] lg:left-auto lg:w-[min(47vw,88svh)] lg:translate-x-0" />

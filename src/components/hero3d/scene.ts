@@ -158,7 +158,7 @@ export function createHeroScene(canvas: HTMLCanvasElement, onReady: () => void):
             float shade = smoothstep(1.5, 0.0, length(p - vec2(-0.35, 0.4)));
             vec3 col = mix(vec3(0.16, 0.01, 0.025), vec3(0.74, 0.09, 0.10), shade);
             col += 0.05 * sin(uTime * 0.5 + r * 6.0);
-            float alpha = smoothstep(1.0, 0.965, r) * 0.92;
+            float alpha = smoothstep(1.0, 0.965, r) * 0.55;
             gl_FragColor = vec4(col, alpha);
           }`,
       }),
