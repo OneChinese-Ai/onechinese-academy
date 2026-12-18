@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { loadPage } from "@/i18n/page-utils";
 import { site } from "@/content/site";
 import { bookingHref } from "@/components/nav";
@@ -8,6 +8,7 @@ import { TiltCard } from "@/components/TiltCard";
 import { Hero3D } from "@/components/hero3d/Hero3D";
 import { HeroEmblem } from "@/components/hero3d/HeroEmblem";
 import { InkMountains } from "@/components/InkMountains";
+import { appPhoto, inkStyle, photos, photoStyle, type Photo } from "@/components/photos";
 import type { GlyphChar } from "@/components/hero3d/glyphs";
 
 /** Thin gold line icons for the "why" list */
@@ -58,29 +59,8 @@ const serviceIcons = {
   ),
 } satisfies Record<string, ReactNode>;
 
-/**
- * Card pictures (public/brand/cards). `ink` is the picture's own darkest tone:
- * the shade under the card text is made from it, so no picture gets a colour cast.
- */
-type Photo = { file: string; ink: string };
-const photos = {
-  private: { file: "01-private-lessons", ink: "#1d0503" },
-  group: { file: "02-group-classes", ink: "#240614" },
-  lingxi: { file: "03-lingxi", ink: "#0a1f17" },
-  apps: { file: "04-oneroom", ink: "#070d21" },
-  hsk: { file: "05-hsk-3", ink: "#1c0302" },
-  hsk2: { file: "06-hsk-2", ink: "#2a1206" },
-  business: { file: "07-business-chinese", ink: "#070c1b" },
-  travel: { file: "08-travel-chinese", ink: "#3a0509" },
-  daily: { file: "09-everyday-chinese", ink: "#2e0414" },
-  package: { file: "10-package", ink: "#fbefe1" },
-} satisfies Record<string, Photo>;
-
-/** Artwork for the service cards of each app in `site.apps` (anything not listed gets the last entry) */
-const appArt: Record<string, { icon: ReactNode; photo: Photo }> = {
-  lingxi: { icon: serviceIcons.study, photo: photos.lingxi },
-  default: { icon: serviceIcons.game, photo: photos.apps },
-};
+/** Icon for the service card of each app in `site.apps` (anything not listed gets the last entry) */
+const appIcon: Record<string, ReactNode> = { lingxi: serviceIcons.study, default: serviceIcons.game };
 
 /** Picture and character for each course card (courses not listed get the last entry) */
 const courseArt: Record<string, { char: GlyphChar; photo: Photo }> = {
@@ -123,15 +103,13 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       href: app.links.web || `/${lang}/apps`,
       external: Boolean(app.links.web),
       label: app.links.web ? dict.apps.web : dict.common.learnMore,
-      ...(appArt[app.id] ?? appArt.default),
+      icon: appIcon[app.id] ?? appIcon.default,
+      photo: appPhoto(app.id),
       badge: null,
     })),
   ];
   // The package tile fills whatever is left of the last row of course cards.
   const courseCount = site.courses.length;
-  /** CSS for a card's picture layer and for the shade under its text */
-  const photoStyle = (photo: Photo) => ({ backgroundImage: `url(${base}/brand/cards/${photo.file}.webp)` });
-  const inkStyle = (photo: Photo) => ({ "--ink": photo.ink }) as CSSProperties;
   const packageSpan = `${courseCount % 2 === 0 ? "sm:col-span-2" : ""} ${["lg:col-span-3", "lg:col-span-2", "lg:col-span-1"][courseCount % 3]}`;
 
   return (

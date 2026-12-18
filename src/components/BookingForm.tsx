@@ -165,20 +165,20 @@ export function BookingForm({ lang, dict }: { lang: Locale; dict: Dictionary }) 
 
   if (status === "done") {
     return (
-      <div className="rounded-3xl bg-white p-10 text-center shadow-sm">
+      <div className="card-paper bg-white p-10 text-center">
         <div className="text-5xl" aria-hidden>
           ✅
         </div>
-        <h3 className="mt-4 text-2xl font-bold">{t.successTitle}</h3>
+        <h3 className="font-display mt-4 text-3xl font-semibold">{t.successTitle}</h3>
         <p className="mt-2 text-stone-600">{t.successDesc}</p>
       </div>
     );
   }
 
-  const section = "rounded-3xl bg-white p-6 shadow-sm sm:p-8";
+  const section = "card-paper bg-white p-6 sm:p-8";
   const stepTitle = (n: number, label: string) => (
-    <h3 className="flex items-center gap-3 text-lg font-bold">
-      <span className="grid size-8 place-items-center rounded-full bg-brand-600 text-sm text-white">{n}</span>
+    <h3 className="font-display flex items-center gap-3.5 text-2xl font-semibold">
+      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-obsidian-950 font-sans text-sm font-semibold text-gold-300 ring-1 ring-gold-400/70">{n}</span>
       {label}
     </h3>
   );
@@ -402,7 +402,7 @@ export function BookingForm({ lang, dict }: { lang: Locale; dict: Dictionary }) 
             </div>
             <div className="flex items-baseline justify-between border-t border-stone-100 pt-3">
               <span className="font-semibold">{t.total}</span>
-              <span className="text-3xl font-bold text-brand-600">฿{nf.format(total)}</span>
+              <span className="font-display text-4xl font-semibold text-brand-600 lining-nums">฿{nf.format(total)}</span>
             </div>
             {cfg.apiUrl && (
               <label className="mt-6 block">
@@ -411,7 +411,7 @@ export function BookingForm({ lang, dict }: { lang: Locale; dict: Dictionary }) 
                   type="file"
                   accept="image/*"
                   onChange={(e) => setSlip(e.target.files?.[0] ?? null)}
-                  className="mt-2 block w-full text-sm file:mr-4 file:rounded-full file:border-0 file:bg-stone-900 file:px-4 file:py-2 file:font-semibold file:text-white"
+                  className="mt-2 block w-full text-sm file:mr-4 file:rounded-full file:border-0 file:bg-obsidian-950 file:px-4 file:py-2 file:font-semibold file:text-gold-200"
                 />
               </label>
             )}
@@ -441,7 +441,7 @@ export function BookingForm({ lang, dict }: { lang: Locale; dict: Dictionary }) 
             type="button"
             onClick={submit}
             disabled={status === "sending"}
-            className="mt-6 w-full rounded-full bg-brand-600 py-4 text-lg font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60"
+            className="btn-brand mt-6 w-full !py-4 text-lg"
           >
             {status === "sending" ? t.submitting : t.submit}
           </button>
@@ -451,7 +451,7 @@ export function BookingForm({ lang, dict }: { lang: Locale; dict: Dictionary }) 
             <a
               href={ready ? mailto : undefined}
               onClick={() => !ready && setShowRequired(true)}
-              className="mt-3 block w-full cursor-pointer rounded-full bg-brand-600 py-4 text-center text-lg font-semibold text-white transition hover:bg-brand-700"
+              className="btn-brand mt-3 w-full cursor-pointer !py-4 text-lg"
             >
               {t.emailButton}
             </a>
