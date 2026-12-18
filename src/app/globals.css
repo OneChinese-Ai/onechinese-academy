@@ -205,6 +205,62 @@ body {
       inset 0 1px 0 rgb(255 255 255 / 0.5);
   }
 
+  /* Cinnabar button for light backgrounds */
+  .btn-brand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    border-radius: 9999px;
+    padding: 0.95rem 2rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: #fff;
+    background: linear-gradient(120deg, var(--color-brand-700), var(--color-brand-500) 50%, var(--color-brand-700));
+    background-size: 200% 100%;
+    box-shadow:
+      0 14px 34px -14px rgb(154 27 43 / 0.7),
+      inset 0 1px 0 rgb(255 255 255 / 0.22);
+    transition:
+      background-position 0.6s ease,
+      transform 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+  .btn-brand:hover {
+    background-position: 100% 0;
+    transform: translateY(-2px);
+    box-shadow:
+      0 20px 40px -14px rgb(154 27 43 / 0.8),
+      inset 0 1px 0 rgb(255 255 255 / 0.22);
+  }
+  .btn-brand:disabled {
+    opacity: 0.6;
+    transform: none;
+  }
+
+  /* White card with a fine gold edge, for cream sections */
+  .card-paper {
+    border-radius: 1.5rem;
+    border: 1px solid rgb(185 143 69 / 0.28);
+    background: rgb(255 255 255 / 0.8);
+    box-shadow: 0 24px 50px -32px rgb(67 10 19 / 0.45);
+  }
+
+  /* Shade over a page header's picture: text side solid, picture side clear */
+  .page-header-shade {
+    background: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--ink) 95%, transparent) 0%,
+      color-mix(in srgb, var(--ink) 80%, transparent) 55%,
+      color-mix(in srgb, var(--ink) 48%, transparent) 100%
+    );
+  }
+  @media (min-width: 64rem) {
+    .page-header-shade {
+      background: linear-gradient(to right, var(--ink) 0%, color-mix(in srgb, var(--ink) 72%, transparent) 44%, transparent 70%);
+    }
+  }
+
   /* Outlined button for dark backgrounds */
   .btn-ghost {
     display: inline-flex;

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { site } from "@/content/site";
 import { loadPage } from "@/i18n/page-utils";
 import { PageHeader } from "@/components/PageHeader";
+import { InkMountains } from "@/components/InkMountains";
+import { appPhoto, inkStyle, photos, photoStyle } from "@/components/photos";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/apps">): Promise<Metadata> {
   const { lang, dict } = await loadPage(params);
@@ -14,55 +16,55 @@ export default async function AppsPage({ params }: PageProps<"/[lang]/apps">) {
 
   return (
     <>
-      <PageHeader title={a.title} subtitle={a.subtitle} />
-      <section className="mx-auto grid max-w-5xl gap-6 px-6 pt-16 pb-24 md:grid-cols-2">
-        {site.apps.map((app) => {
-          const text = app.text[lang];
-          const links = (
-            [
-              ["ios", a.ios],
-              ["android", a.android],
-              ["web", a.web],
-            ] as const
-          ).filter(([key]) => app.links[key]);
+      <PageHeader title={a.title} subtitle={a.subtitle} photo={photos.apps} />
+      <section className="relative isolate overflow-hidden bg-paper">
+        <InkMountains className="absolute inset-x-0 bottom-0 -z-10 h-[55%] w-full" />
+        <div className="mx-auto grid max-w-6xl gap-6 px-6 py-20 sm:py-28 md:grid-cols-2">
+          {site.apps.map((app) => {
+            const text = app.text[lang];
+            const photo = appPhoto(app.id);
+            const links = (
+              [
+                ["ios", a.ios],
+                ["android", a.android],
+                ["web", a.web],
+              ] as const
+            ).filter(([key]) => app.links[key]);
 
-          return (
-            <article key={app.id} className="flex flex-col rounded-3xl border border-stone-200 p-8">
-              <div className="flex items-center gap-4">
+            return (
+              <article
+                key={app.id}
+                className="reveal group relative isolate flex min-h-[24rem] flex-col justify-end overflow-hidden rounded-3xl p-7 text-ivory shadow-[0_30px_60px_-30px_rgb(8_7_6/0.7)] sm:p-9"
+                style={{ backgroundColor: photo.ink }}
+              >
+                <span aria-hidden className="card-photo absolute inset-0 -z-20 transition duration-700 group-hover:scale-105" style={photoStyle(photo)} />
+                <span aria-hidden className="card-shade-bottom absolute inset-0 -z-10" style={inkStyle(photo)} />
                 <span
-                  className={`grid size-16 shrink-0 place-items-center rounded-2xl text-3xl font-bold text-white shadow-sm ${app.color}`}
                   aria-hidden
+                  className={`absolute top-7 left-7 grid size-16 place-items-center rounded-2xl text-3xl font-bold text-white shadow-lg ring-1 ring-white/25 sm:top-9 sm:left-9 ${app.color}`}
                 >
                   {app.icon}
                 </span>
-                <div>
-                  <h2 className="text-2xl font-bold">{app.name}</h2>
-                  <p className="text-sm font-medium text-brand-600">{text.tagline}</p>
+                <h2 className="text-3xl font-semibold [text-shadow:0_1px_14px_rgb(0_0_0/0.5)] sm:text-4xl">{app.name}</h2>
+                <p className="mt-1.5 text-sm font-semibold tracking-wide text-gold-200">{text.tagline}</p>
+                <p className="mt-3 max-w-md leading-relaxed text-ivory/80">{text.desc}</p>
+                <div className="mt-7 flex flex-wrap gap-3 border-t border-gold-300/25 pt-6">
+                  {links.length > 0 ? (
+                    links.map(([key, label]) => (
+                      <a key={key} href={app.links[key]} target="_blank" rel="noopener noreferrer" className="btn-gold !px-6 !py-2.5 text-sm">
+                        {label}
+                      </a>
+                    ))
+                  ) : (
+                    <span className="rounded-full border border-gold-300/50 bg-black/40 px-5 py-2.5 text-sm font-medium text-gold-100">
+                      {dict.common.comingSoon}
+                    </span>
+                  )}
                 </div>
-              </div>
-              <p className="mt-6 flex-1 text-stone-600">{text.desc}</p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                {links.length > 0 ? (
-                  links.map(([key, label]) => (
-                    <a
-                      key={key}
-                      href={app.links[key]}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="rounded-full bg-stone-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-stone-700"
-                    >
-                      {label}
-                    </a>
-                  ))
-                ) : (
-                  <span className="rounded-full bg-stone-100 px-5 py-2.5 text-sm font-medium text-stone-500">
-                    {dict.common.comingSoon}
-                  </span>
-                )}
-              </div>
-            </article>
-          );
-        })}
+              </article>
+            );
+          })}
+        </div>
       </section>
     </>
   );
