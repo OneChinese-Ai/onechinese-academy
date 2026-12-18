@@ -18,22 +18,22 @@ export function Header({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         <NavLinks
           lang={lang}
           labels={labels}
-          className="hidden items-center gap-6 text-sm font-medium tracking-wide md:flex lg:gap-9"
-          linkClassName="transition"
+          className="hidden items-center gap-6 text-sm font-medium tracking-wide lg:flex xl:gap-9"
+          linkClassName="whitespace-nowrap transition"
         />
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden shrink-0 items-center gap-3 lg:flex">
           <LanguageSwitcher lang={lang} label={dict.nav.language} />
           <Link
             href={bookingHref(lang)}
-            className="btn-gold !px-5 !py-2 text-sm"
+            className="btn-gold !px-5 !py-2 text-sm whitespace-nowrap"
           >
             {dict.nav.cta}
           </Link>
         </div>
 
-        {/* Mobile menu: <details> works without JavaScript */}
-        <details className="group relative md:hidden">
+        {/* Phone and tablet menu: <details> works without JavaScript */}
+        <details className="group relative lg:hidden">
           <summary
             aria-label={dict.nav.menu}
             className="grid size-10 cursor-pointer list-none place-items-center rounded-lg text-gold-200 hover:bg-white/10 [&::-webkit-details-marker]:hidden"
