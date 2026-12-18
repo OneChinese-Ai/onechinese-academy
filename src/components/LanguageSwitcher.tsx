@@ -20,7 +20,7 @@ export function LanguageSwitcher({ lang, label }: { lang: Locale; label: string 
           onClick={() => {
             document.cookie = `NEXT_LOCALE=${l}; path=/; max-age=31536000; samesite=lax`;
           }}
-          className={`rounded-full px-2.5 py-1 transition ${
+          className={`rounded-full px-2.5 py-1 whitespace-nowrap transition ${
             l === lang ? "bg-gold-300 text-obsidian-950 shadow-sm" : "text-ivory/60 hover:text-ivory"
           }`}
         >
