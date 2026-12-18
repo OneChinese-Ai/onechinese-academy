@@ -1,6 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { loadPage } from "@/i18n/page-utils";
 import { site } from "@/content/site";
 import { bookingHref } from "@/components/nav";
@@ -59,20 +58,38 @@ const serviceIcons = {
   ),
 } satisfies Record<string, ReactNode>;
 
+/**
+ * Card pictures (public/brand/cards). `ink` is the picture's own darkest tone:
+ * the shade under the card text is made from it, so no picture gets a colour cast.
+ */
+type Photo = { file: string; ink: string };
+const photos = {
+  private: { file: "01-private-lessons", ink: "#1d0503" },
+  group: { file: "02-group-classes", ink: "#240614" },
+  lingxi: { file: "03-lingxi", ink: "#0a1f17" },
+  apps: { file: "04-oneroom", ink: "#070d21" },
+  hsk: { file: "05-hsk-3", ink: "#1c0302" },
+  hsk2: { file: "06-hsk-2", ink: "#2a1206" },
+  business: { file: "07-business-chinese", ink: "#070c1b" },
+  travel: { file: "08-travel-chinese", ink: "#3a0509" },
+  daily: { file: "09-everyday-chinese", ink: "#2e0414" },
+  package: { file: "10-package", ink: "#fbefe1" },
+} satisfies Record<string, Photo>;
+
 /** Artwork for the service cards of each app in `site.apps` (anything not listed gets the last entry) */
-const appArt: Record<string, { icon: ReactNode; char: GlyphChar }> = {
-  lingxi: { icon: serviceIcons.study, char: "文" },
-  default: { icon: serviceIcons.game, char: "道" },
+const appArt: Record<string, { icon: ReactNode; photo: Photo }> = {
+  lingxi: { icon: serviceIcons.study, photo: photos.lingxi },
+  default: { icon: serviceIcons.game, photo: photos.apps },
 };
 
 /** Picture and character for each course card (courses not listed get the last entry) */
-const courseArt: Record<string, { char: GlyphChar; scene: string }> = {
-  hsk: { char: "考", scene: "pavilion" },
-  hsk2: { char: "级", scene: "lantern" },
-  business: { char: "商", scene: "mountain" },
-  travel: { char: "旅", scene: "water" },
-  daily: { char: "话", scene: "blossom" },
-  default: { char: "文", scene: "mountain" },
+const courseArt: Record<string, { char: GlyphChar; photo: Photo }> = {
+  hsk: { char: "考", photo: photos.hsk },
+  hsk2: { char: "级", photo: photos.hsk2 },
+  business: { char: "商", photo: photos.business },
+  travel: { char: "旅", photo: photos.travel },
+  daily: { char: "话", photo: photos.daily },
+  default: { char: "文", photo: photos.hsk },
 };
 
 const motto: GlyphChar[] = ["学", "无", "止", "境"];
@@ -96,10 +113,10 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const pkg = site.booking.package;
   const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
-  type ServiceCard = { title: string; desc: string; href: string; external: boolean; label: string; icon: ReactNode; char: GlyphChar; badge: string | null; featured: boolean };
+  type ServiceCard = { title: string; desc: string; href: string; external: boolean; label: string; icon: ReactNode; photo: Photo; badge: string | null };
   const serviceCards: ServiceCard[] = [
-    { ...services.private, href: `/${lang}/private-lessons`, external: false, label: dict.common.learnMore, icon: serviceIcons.private, char: "一", badge: null, featured: true },
-    { ...services.group, href: `/${lang}/group-classes`, external: false, label: dict.common.learnMore, icon: serviceIcons.group, char: "学", badge: dict.common.comingSoon, featured: false },
+    { ...services.private, href: `/${lang}/private-lessons`, external: false, label: dict.common.learnMore, icon: serviceIcons.private, photo: photos.private, badge: null },
+    { ...services.group, href: `/${lang}/group-classes`, external: false, label: dict.common.learnMore, icon: serviceIcons.group, photo: photos.group, badge: dict.common.comingSoon },
     ...site.apps.map((app): ServiceCard => ({
       title: app.name,
       desc: app.text[lang].tagline,
@@ -108,11 +125,13 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       label: app.links.web ? dict.apps.web : dict.common.learnMore,
       ...(appArt[app.id] ?? appArt.default),
       badge: null,
-      featured: false,
     })),
   ];
   // The package tile fills whatever is left of the last row of course cards.
   const courseCount = site.courses.length;
+  /** CSS for a card's picture layer and for the shade under its text */
+  const photoStyle = (photo: Photo) => ({ backgroundImage: `url(${base}/brand/cards/${photo.file}.webp)` });
+  const inkStyle = (photo: Photo) => ({ "--ink": photo.ink }) as CSSProperties;
   const packageSpan = `${courseCount % 2 === 0 ? "sm:col-span-2" : ""} ${["lg:col-span-3", "lg:col-span-2", "lg:col-span-1"][courseCount % 3]}`;
 
   return (
@@ -192,29 +211,27 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           {serviceCards.map((s) => {
             const body = (
               <>
-                {/* clipped backdrop: glow + oversized character */}
+                {/* clipped backdrop: the card's picture, shaded under the text */}
                 <span aria-hidden className="absolute inset-0 overflow-hidden rounded-[inherit]">
-                  {s.featured && (
-                    <span className="absolute inset-0 bg-[radial-gradient(90%_70%_at_100%_0%,rgb(154_27_43/0.55),transparent_70%)]" />
-                  )}
-                  <Hanzi char={s.char} className="absolute -right-8 -bottom-12 h-48 w-auto fill-gold-200/[0.05] transition duration-700 group-hover:fill-gold-200/[0.09]" />
+                  <span className="card-photo absolute inset-0" style={photoStyle(s.photo)} />
+                  <span className="card-shade-cover absolute inset-0" style={inkStyle(s.photo)} />
                 </span>
 
                 <span className="lift-2 flex items-start justify-between gap-2">
-                  <span className="grid size-12 shrink-0 place-items-center rounded-full border border-gold-400/40 bg-gradient-to-br from-gold-300/15 to-transparent shadow-[0_0_40px_-8px_rgb(211_174_104/0.5)] sm:size-14">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-full border border-gold-300/60 bg-black/45 shadow-[0_0_40px_-8px_rgb(211_174_104/0.5)] backdrop-blur-sm sm:size-14">
                     <svg viewBox="0 0 24 24" aria-hidden className="size-6 text-gold-200 sm:size-7" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
                       {s.icon}
                     </svg>
                   </span>
                   {s.badge && (
-                    <span className="rounded-full border border-gold-400/40 bg-gold-400/10 px-2.5 py-1 text-[0.65rem] font-semibold tracking-wider whitespace-nowrap text-gold-200">
+                    <span className="rounded-full border border-gold-300/60 bg-black/55 px-2.5 py-1 text-[0.65rem] font-semibold tracking-wider whitespace-nowrap text-gold-100 backdrop-blur-sm">
                       {s.badge}
                     </span>
                   )}
                 </span>
 
-                <h3 className="font-display lift-1 mt-6 text-xl font-semibold sm:text-2xl">{s.title}</h3>
-                <p className="lift-1 mt-2 flex-1 text-sm leading-relaxed text-ivory/60">{s.desc}</p>
+                <h3 className="font-display lift-1 mt-6 text-xl font-semibold [text-shadow:0_1px_14px_rgb(0_0_0/0.55)] sm:text-2xl">{s.title}</h3>
+                <p className="lift-1 mt-2 flex-1 text-sm leading-relaxed text-ivory/80">{s.desc}</p>
                 <span className="lift-1 mt-6 inline-flex items-center gap-2 text-sm font-semibold tracking-wide text-gold-300">
                   {s.label}
                   <Arrow />
@@ -328,19 +345,14 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                 <Link
                   key={c.id}
                   href={bookingHref(lang)}
-                  className="reveal group relative isolate flex min-h-[15.5rem] sm:min-h-[19rem] flex-col justify-end overflow-hidden rounded-3xl bg-brand-900 p-7 text-ivory shadow-[0_30px_60px_-30px_rgb(67_10_19/0.75)]"
+                  className="reveal group relative isolate flex min-h-[15.5rem] sm:min-h-[19rem] flex-col justify-end overflow-hidden rounded-3xl p-7 text-ivory shadow-[0_30px_60px_-30px_rgb(67_10_19/0.75)]"
+                  style={{ backgroundColor: art.photo.ink }}
                 >
-                  <Image
-                    src={`${base}/brand/scene-${art.scene}.webp`}
-                    alt=""
-                    fill
-                    sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
-                    className="-z-20 object-cover transition duration-700 group-hover:scale-105"
-                  />
-                  <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[#1d0509] via-[#33080f]/80 to-[#33080f]/25" />
-                  <Hanzi char={art.char} className="absolute top-5 right-5 h-20 w-auto fill-gold-200 drop-shadow-[0_6px_18px_rgb(0_0_0/0.6)] transition duration-500 group-hover:scale-105" />
-                  <h3 className="font-display text-2xl font-semibold">{c.name[lang]}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-ivory/70">{c.desc[lang]}</p>
+                  <span aria-hidden className="card-photo absolute inset-0 -z-20 transition duration-700 group-hover:scale-105" style={photoStyle(art.photo)} />
+                  <span aria-hidden className="card-shade-bottom absolute inset-0 -z-10" style={inkStyle(art.photo)} />
+                  <Hanzi char={art.char} className="absolute top-4 left-6 h-11 w-auto fill-gold-200 sm:top-5 sm:h-16 drop-shadow-[0_4px_14px_rgb(0_0_0/0.55)] transition duration-500 group-hover:scale-105" />
+                  <h3 className="font-display text-2xl font-semibold [text-shadow:0_1px_14px_rgb(0_0_0/0.5)]">{c.name[lang]}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-ivory/80 [text-shadow:0_1px_10px_rgb(0_0_0/0.5)]">{c.desc[lang]}</p>
                   <div className="mt-5 flex items-end justify-between border-t border-gold-300/25 pt-4">
                     <p className="whitespace-nowrap">
                       <span className="text-gold-foil font-display text-4xl font-semibold">{nf.format(c.price)}</span>
@@ -356,13 +368,12 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             {/* package */}
             <Link
               href={bookingHref(lang)}
-              className={`reveal group relative flex min-h-[15.5rem] sm:min-h-[19rem] flex-col justify-end overflow-hidden rounded-3xl border border-gold-500/60 bg-gradient-to-br from-gold-100 via-[#fbf3df] to-white p-7 shadow-[0_30px_60px_-34px_rgb(148_112_47/0.7)] ${packageSpan}`}
+              className={`reveal group relative isolate flex min-h-[15.5rem] sm:min-h-[19rem] flex-col justify-end overflow-hidden rounded-3xl border border-gold-500/60 bg-gradient-to-br from-gold-100 via-[#fbf3df] to-white p-7 shadow-[0_30px_60px_-34px_rgb(148_112_47/0.7)] ${packageSpan}`}
             >
+              <span aria-hidden className="card-photo absolute inset-0 -z-20 transition duration-700 group-hover:scale-105" style={photoStyle(photos.package)} />
+              <span aria-hidden className="card-shade-bottom absolute inset-0 -z-10" style={inkStyle(photos.package)} />
               <span className="absolute top-6 left-7 rounded-full bg-brand-600 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-white">
                 {dict.private.packageSave.replace("{save}", nf.format(pkg.hours * site.courses[0].price - pkg.price))}
-              </span>
-              <span aria-hidden className="font-display absolute top-3 right-6 text-8xl leading-none font-semibold text-gold-500/25">
-                {pkg.hours}
               </span>
               <h3 className="font-display text-2xl font-semibold">{dict.private.packageTitle}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-stone-600">{dict.private.packageDesc}</p>

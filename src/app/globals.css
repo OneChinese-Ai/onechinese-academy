@@ -148,6 +148,34 @@ body {
     pointer-events: none;
   }
 
+  /* Picture cards: the photo fills the card, anchored to its right-hand side where the subject is */
+  .card-photo {
+    background-size: cover;
+    background-position: center right;
+    background-repeat: no-repeat;
+  }
+  /* Shade under the text of a picture card, in the picture's own tone (--ink), fading out above the text */
+  .card-shade-bottom {
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--ink) 94%, transparent) 0%,
+      color-mix(in srgb, var(--ink) 80%, transparent) 36%,
+      color-mix(in srgb, var(--ink) 32%, transparent) 60%,
+      transparent 80%
+    );
+  }
+  /* Same, for cards whose text runs from top to bottom */
+  .card-shade-cover {
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--ink) 95%, transparent) 0%,
+      color-mix(in srgb, var(--ink) 86%, transparent) 46%,
+      color-mix(in srgb, var(--ink) 42%, transparent) 66%,
+      color-mix(in srgb, var(--ink) 8%, transparent) 86%,
+      transparent 100%
+    );
+  }
+
   /* Gold button */
   .btn-gold {
     display: inline-flex;
