@@ -52,6 +52,17 @@ const en: Dictionary = {
         { title: "Explained in Thai", desc: "Grammar and the Chinese way of thinking, made easy to grasp" },
       ],
     },
+    teacher: {
+      eyebrow: "Your teacher",
+      title: "Learn directly with the founder",
+      body: "Every lesson is taught by the founder of OneChinese. Your teacher looks at your level and your goal first, then plans the lessons for you alone.",
+      facts: [
+        { value: "1 : 1", label: "One teacher, one student" },
+        { value: "60", label: "Minutes per lesson" },
+        { value: "Online", label: "Learn from anywhere" },
+      ],
+      more: "Meet your teacher",
+    },
     courses: { eyebrow: "Courses" },
     cta: {
       eyebrow: "Begin today",
@@ -113,7 +124,19 @@ const en: Dictionary = {
       "OneChinese was founded to help Thai learners study Chinese in a focused, practical way — starting with one-on-one lessons and apps that make learning easier.",
     teacherTitle: "Your teacher",
     teacherRole: "Founder of OneChinese",
-    teacherBio: "Teacher introduction, experience and teaching approach go here.",
+    teacherFallbackName: "Founder & teacher",
+    teacherBio:
+      "OneChinese began as a one-on-one classroom. The founder teaches every lesson, plans each one around the student's level and goal, and builds apps such as Lingxi so students can review vocabulary every day.",
+    philosophy: {
+      title: "Teaching to the learner",
+      subtitle:
+        "因材施教 (yīn cái shī jiào) is a teaching principle handed down from Confucius: teach each person according to their own foundation and strengths. Every lesson here follows it.",
+      items: [
+        { title: "Your goal comes first", desc: "We start by asking what you want to use Chinese for, then choose the content to match." },
+        { title: "Speak a lot, corrected on the spot", desc: "Every lesson has time for speaking, and pronunciation and grammar are corrected right then." },
+        { title: "At your pace", desc: "Fast or slow does not matter. Your teacher adjusts the speed and reviews until it truly makes sense." },
+      ],
+    },
     contactTitle: "Contact us",
     contactSubtitle: "Questions about lessons? Get in touch.",
     email: "Email",
