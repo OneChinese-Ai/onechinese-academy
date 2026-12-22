@@ -8,6 +8,7 @@ import { TiltCard } from "@/components/TiltCard";
 import { Hero3D } from "@/components/hero3d/Hero3D";
 import { HeroEmblem } from "@/components/hero3d/HeroEmblem";
 import { InkMountains } from "@/components/InkMountains";
+import { TeacherPortrait } from "@/components/TeacherPortrait";
 import { appPhoto, inkStyle, photos, photoStyle, type Photo } from "@/components/photos";
 import type { GlyphChar } from "@/components/hero3d/glyphs";
 
@@ -88,7 +89,7 @@ function Arrow() {
 
 export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const { lang, dict } = await loadPage(params);
-  const { hero, services, why, cta } = dict.home;
+  const { hero, services, why, teacher, cta } = dict.home;
   const nf = new Intl.NumberFormat(lang);
   const pkg = site.booking.package;
   const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -296,6 +297,35 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Teacher: arched portrait on obsidian ─────────────────────────── */}
+      <section className="grain relative isolate overflow-hidden bg-obsidian-900 text-ivory">
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(50%_70%_at_14%_55%,rgb(154_27_43/0.32),transparent_70%)]" />
+        <div className="mx-auto grid max-w-7xl items-center gap-16 px-6 py-24 sm:py-32 lg:grid-cols-[5fr_6fr] lg:gap-20">
+          <TeacherPortrait alt={site.teacher.name || dict.about.teacherFallbackName} motto className="reveal" />
+          <div className="reveal">
+            <span className="eyebrow">{teacher.eyebrow}</span>
+            <h2 className="text-gold-foil mt-5 pb-1 text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">{teacher.title}</h2>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-ivory/75">{teacher.body}</p>
+            <ul className="mt-10 grid max-w-xl grid-cols-3 gap-5 border-y border-gold-500/20 py-7">
+              {teacher.facts.map((fact) => (
+                <li key={fact.label}>
+                  <div className="text-gold-foil font-display text-2xl leading-tight font-semibold whitespace-nowrap lining-nums sm:text-4xl">{fact.value}</div>
+                  <div className="mt-2 text-xs leading-snug text-ivory/60 sm:text-sm">{fact.label}</div>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-10 flex flex-wrap gap-4">
+              <Link href={bookingHref(lang)} className="btn-gold">
+                {dict.nav.cta}
+              </Link>
+              <Link href={`/${lang}/about`} className="btn-ghost">
+                {teacher.more}
+              </Link>
+            </div>
           </div>
         </div>
       </section>

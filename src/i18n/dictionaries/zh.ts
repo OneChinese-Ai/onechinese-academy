@@ -50,6 +50,17 @@ const zh: Dictionary = {
         { title: "泰语讲解", desc: "更容易理解语法和中文思维方式" },
       ],
     },
+    teacher: {
+      eyebrow: "授课老师",
+      title: "创始人亲自授课",
+      body: "每一节课都由 OneChinese 创始人亲自教授。老师会先了解你的水平和目标，再为你一个人安排课程。",
+      facts: [
+        { value: "1 : 1", label: "一位老师，一位学生" },
+        { value: "60", label: "分钟一节课" },
+        { value: "线上", label: "在哪里都能上课" },
+      ],
+      more: "了解老师",
+    },
     courses: { eyebrow: "课程" },
     cta: {
       eyebrow: "即刻开始",
@@ -110,7 +121,18 @@ const zh: Dictionary = {
     intro: "OneChinese 致力于帮助泰国学习者有针对性地学习实用中文——从一对一课程开始，并开发让学习更轻松的应用。",
     teacherTitle: "授课老师",
     teacherRole: "OneChinese 创始人",
-    teacherBio: "在此填写老师介绍、经历和教学理念。",
+    teacherFallbackName: "创始人 · 主讲老师",
+    teacherBio:
+      "OneChinese 从一对一课堂起步。创始人亲自教每一节课，按每位学生的水平和目标安排内容，并开发了 Lingxi 等应用，方便学生每天复习词汇。",
+    philosophy: {
+      title: "教学理念",
+      subtitle: "“因材施教”源自孔子的教学之道：根据每个人的基础与特点来教。我们的每一节课都遵循这一点。",
+      items: [
+        { title: "先听目标", desc: "先了解你想用中文做什么，再选择合适的内容。" },
+        { title: "多开口，当场纠正", desc: "每节课都有口语练习，发音和语法当场纠正。" },
+        { title: "跟着你的节奏", desc: "快慢都没关系，老师会调整进度，复习到真正弄懂为止。" },
+      ],
+    },
     contactTitle: "联系我们",
     contactSubtitle: "对课程有疑问？欢迎联系我们。",
     email: "电子邮件",

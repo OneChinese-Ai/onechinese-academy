@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { site } from "@/content/site";
 import type { ReactNode } from "react";
@@ -10,6 +9,7 @@ import { bookingHref } from "@/components/nav";
 import { Hanzi } from "@/components/Hanzi";
 import { InkMountains } from "@/components/InkMountains";
 import { SectionTitle } from "@/components/SectionTitle";
+import { TeacherPortrait, teachingMotto } from "@/components/TeacherPortrait";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/about">): Promise<Metadata> {
   const { lang, dict } = await loadPage(params);
@@ -41,6 +41,7 @@ const channelIcons: Record<ContactKind, ReactNode> = {
 export default async function AboutPage({ params }: PageProps<"/[lang]/about">) {
   const { lang, dict } = await loadPage(params);
   const { about } = dict;
+  const teacherName = site.teacher.name || about.teacherFallbackName;
 
   return (
     <>
@@ -58,33 +59,43 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
 
       {/* Teacher */}
       <section className="grain relative isolate overflow-hidden border-y border-gold-500/15 bg-obsidian-900 text-ivory">
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(50%_80%_at_0%_100%,rgb(154_27_43/0.28),transparent_70%)]" />
-        <div className="mx-auto max-w-5xl px-6 py-20 sm:py-28">
-          <SectionTitle tone="dark">{about.teacherTitle}</SectionTitle>
-          <div className="panel-lux reveal mt-14 flex flex-col items-center gap-10 p-8 sm:flex-row sm:items-start sm:p-12">
-            <div className="shrink-0 rounded-full bg-gradient-to-br from-gold-200 via-gold-500 to-gold-300 p-[3px] shadow-[0_0_60px_-12px_rgb(211_174_104/0.6)]">
-              {site.teacher.photo ? (
-                <Image
-                  src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${site.teacher.photo}`}
-                  alt={site.teacher.name}
-                  width={176}
-                  height={176}
-                  className="size-44 rounded-full object-cover"
-                />
-              ) : (
-                <div className="grid size-44 place-items-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#8a1626,#33080f_70%)]">
-                  <Hanzi char="华" className="h-24 w-auto fill-gold-200" />
-                </div>
-              )}
-            </div>
-            <div className="text-center sm:text-left">
-              <h3 className="font-display text-4xl font-semibold">{site.teacher.name}</h3>
-              <p className="mt-2 text-sm font-semibold tracking-wide text-gold-300">{about.teacherRole}</p>
-              <p className="mt-5 leading-relaxed text-ivory/70">{about.teacherBio}</p>
-              <Link href={bookingHref(lang)} className="btn-gold mt-8">
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(50%_60%_at_10%_30%,rgb(154_27_43/0.3),transparent_70%)]" />
+        <div className="mx-auto max-w-6xl px-6 py-20 sm:py-28">
+          <div className="grid items-center gap-14 lg:grid-cols-[4fr_6fr] lg:gap-16">
+            <TeacherPortrait alt={teacherName} className="reveal" />
+            <div className="reveal text-center lg:text-left">
+              <span className="eyebrow">{about.teacherTitle}</span>
+              <h2 className="text-gold-foil mt-5 pb-1 text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">{teacherName}</h2>
+              {site.teacher.name && <p className="mt-3 text-sm font-semibold tracking-wide text-gold-300">{about.teacherRole}</p>}
+              <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-ivory/75 lg:mx-0">{about.teacherBio}</p>
+              <Link href={bookingHref(lang)} className="btn-gold mt-9">
                 {about.bookCta}
               </Link>
             </div>
+          </div>
+
+          {/* Teaching approach */}
+          <div className="mt-20 border-t border-gold-500/20 pt-16 sm:mt-24 sm:pt-20">
+            <header className="reveal mx-auto max-w-2xl text-center">
+              <div aria-hidden className="flex items-center justify-center gap-3 sm:gap-4">
+                <span className="h-px w-10 bg-gradient-to-r from-transparent to-gold-400/70 sm:w-16" />
+                {teachingMotto.map((c) => (
+                  <Hanzi key={c} char={c} className="h-9 w-auto fill-gold-300 sm:h-12" />
+                ))}
+                <span className="h-px w-10 bg-gradient-to-l from-transparent to-gold-400/70 sm:w-16" />
+              </div>
+              <h2 className="mt-7 text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">{about.philosophy.title}</h2>
+              <p className="mt-5 leading-relaxed text-ivory/65">{about.philosophy.subtitle}</p>
+            </header>
+            <ol className="mt-12 grid gap-5 md:grid-cols-3">
+              {about.philosophy.items.map((item, i) => (
+                <li key={item.title} className="panel-lux reveal p-7 sm:p-8">
+                  <span className="text-gold-foil font-display text-5xl font-semibold lining-nums">0{i + 1}</span>
+                  <h3 className="font-display mt-5 text-2xl font-semibold">{item.title}</h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-ivory/65">{item.desc}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
       </section>
