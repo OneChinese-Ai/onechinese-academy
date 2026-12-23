@@ -58,10 +58,19 @@ const serviceIcons = {
       <circle cx="17.5" cy="13" r="0.6" fill="currentColor" />
     </g>
   ),
+  prep: (
+    <g>
+      <rect x="3.5" y="4.5" width="17" height="11.5" rx="1.2" />
+      <path d="M12 2.5v2M7.5 8.5h5M7.5 11.5h9M12 16v2.5M8.5 20.5l3.5-2 3.5 2" />
+    </g>
+  ),
 } satisfies Record<string, ReactNode>;
 
 /** Icon for the service card of each app in `site.apps` (anything not listed gets the last entry) */
-const appIcon: Record<string, ReactNode> = { lingxi: serviceIcons.study, default: serviceIcons.game };
+const appIcon: Record<string, ReactNode> = { lingxi: serviceIcons.study, beike: serviceIcons.prep, default: serviceIcons.game };
+
+/** Width of an app's service card on desktop (a row of six columns), by how many apps there are */
+const appSpans: Record<number, string> = { 1: "lg:col-span-6", 2: "lg:col-span-3", 3: "lg:col-span-2" };
 
 /** Picture and character for each course card (courses not listed get the last entry) */
 const courseArt: Record<string, { char: GlyphChar; photo: Photo }> = {
@@ -94,10 +103,14 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const pkg = site.booking.package;
   const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
-  type ServiceCard = { title: string; desc: string; href: string; external: boolean; label: string; icon: ReactNode; photo: Photo; badge: string | null };
+  type ServiceCard = { title: string; desc: string; href: string; external: boolean; label: string; icon: ReactNode; photo: Photo; badge: string | null; span: string };
+  // Desktop: lessons share the first row, apps the second. Phones (two columns): with an odd number of cards
+  // the first one, private lessons, takes a full row so none is left alone.
+  const oddCount = (2 + site.apps.length) % 2 === 1;
+  const appSpan = appSpans[site.apps.length] ?? "lg:col-span-2";
   const serviceCards: ServiceCard[] = [
-    { ...services.private, href: `/${lang}/private-lessons`, external: false, label: dict.common.learnMore, icon: serviceIcons.private, photo: photos.private, badge: null },
-    { ...services.group, href: `/${lang}/group-classes`, external: false, label: dict.common.learnMore, icon: serviceIcons.group, photo: photos.group, badge: dict.common.comingSoon },
+    { ...services.private, href: `/${lang}/private-lessons`, external: false, label: dict.common.learnMore, icon: serviceIcons.private, photo: photos.private, badge: null, span: `${oddCount ? "col-span-2 " : ""}lg:col-span-3` },
+    { ...services.group, href: `/${lang}/group-classes`, external: false, label: dict.common.learnMore, icon: serviceIcons.group, photo: photos.group, badge: dict.common.comingSoon, span: "lg:col-span-3" },
     ...site.apps.map((app): ServiceCard => ({
       title: app.name,
       desc: app.text[lang].tagline,
@@ -107,6 +120,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       icon: appIcon[app.id] ?? appIcon.default,
       photo: appPhoto(app.id),
       badge: null,
+      span: appSpan,
     })),
   ];
   // The package tile fills whatever is left of the last row of course cards.
@@ -186,7 +200,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           <span className="eyebrow">{services.eyebrow}</span>
           <h2 className="mt-5 text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">{services.title}</h2>
         </header>
-        <div className="mt-12 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+        <div className="mt-12 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-6">
           {serviceCards.map((s) => {
             const body = (
               <>
@@ -219,7 +233,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             );
             const cls = "panel-lux group flex h-full flex-col p-5 [transform-style:preserve-3d] sm:p-7";
             return (
-              <TiltCard key={s.href} className="reveal">
+              <TiltCard key={s.href} className={`reveal ${s.span}`}>
                 {s.external ? (
                   <a href={s.href} target="_blank" rel="noopener noreferrer" className={cls}>
                     {body}
