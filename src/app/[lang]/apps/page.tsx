@@ -13,14 +13,16 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/apps">): P
 export default async function AppsPage({ params }: PageProps<"/[lang]/apps">) {
   const { lang, dict } = await loadPage(params);
   const a = dict.apps;
+  // Two columns on tablets: with an odd number of apps the last card takes the full row.
+  const lastAlone = site.apps.length % 2 === 1;
 
   return (
     <>
       <PageHeader title={a.title} subtitle={a.subtitle} photo={photos.apps} />
       <section className="relative isolate overflow-hidden bg-paper">
         <InkMountains className="absolute inset-x-0 bottom-0 -z-10 h-[55%] w-full" />
-        <div className="mx-auto grid max-w-6xl gap-6 px-6 py-20 sm:py-28 md:grid-cols-2">
-          {site.apps.map((app) => {
+        <div className="mx-auto grid max-w-6xl gap-6 px-6 py-20 sm:py-28 md:grid-cols-2 lg:grid-cols-3">
+          {site.apps.map((app, i) => {
             const text = app.text[lang];
             const photo = appPhoto(app.id);
             const links = (
@@ -34,7 +36,7 @@ export default async function AppsPage({ params }: PageProps<"/[lang]/apps">) {
             return (
               <article
                 key={app.id}
-                className="reveal group relative isolate flex min-h-[24rem] flex-col justify-end overflow-hidden rounded-3xl p-7 text-ivory shadow-[0_30px_60px_-30px_rgb(8_7_6/0.7)] sm:p-9"
+                className={`reveal group relative isolate flex min-h-[24rem] flex-col justify-end overflow-hidden rounded-3xl p-7 text-ivory shadow-[0_30px_60px_-30px_rgb(8_7_6/0.7)] sm:p-9 ${lastAlone && i === site.apps.length - 1 ? "md:col-span-2 lg:col-span-1" : ""}`}
                 style={{ backgroundColor: photo.ink }}
               >
                 <span aria-hidden className="card-photo absolute inset-0 -z-20 transition duration-700 group-hover:scale-105" style={photoStyle(photo)} />

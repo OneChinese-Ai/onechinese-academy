@@ -22,7 +22,8 @@ export const photos = {
 } satisfies Record<string, Photo>;
 
 /** Picture for an app in `site.apps` (apps without their own picture share one) */
-export const appPhoto = (id: string): Photo => (id === "lingxi" ? photos.lingxi : photos.apps);
+const appPhotos: Record<string, Photo> = { lingxi: photos.lingxi, beike: photos.hsk2 };
+export const appPhoto = (id: string): Photo => appPhotos[id] ?? photos.apps;
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 

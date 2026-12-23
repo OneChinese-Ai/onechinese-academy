@@ -127,6 +127,18 @@ export const site = {
       },
     },
     {
+      id: "beike",
+      name: "备课",
+      icon: "备",
+      color: "bg-gold-600",
+      links: { ios: "", android: "", web: "https://teach.onechinese.app" },
+      text: {
+        th: { tagline: "เครื่องมือเตรียมสอนสำหรับครูภาษาจีน", desc: "เครื่องมือทำสไลด์ ใบงาน และแผนการสอน สำหรับครูสอนภาษาจีน" },
+        en: { tagline: "Lesson prep for Chinese teachers", desc: "A tool for Chinese teachers to make slides, worksheets and lesson plans." },
+        zh: { tagline: "中文老师的备课工具", desc: "帮中文老师制作课件、练习单和教案的工具。" },
+      },
+    },
+    {
       id: "coconut-tycoon",
       name: "椰子大亨",
       icon: "🥥",
