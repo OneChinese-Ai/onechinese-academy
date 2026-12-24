@@ -9,7 +9,7 @@ export const site = {
   url: "https://onechinese.app",
 
   /** แสดงแถบ "ข้อมูลตัวอย่าง" ด้านบนเว็บ — เปลี่ยนเป็น false เมื่อใส่ข้อมูลจริงครบแล้ว */
-  showDraftNotice: true,
+  showDraftNotice: false,
 
   /** ข้อมูลผู้สอน (เจ้าของสถาบัน) */
   teacher: {
